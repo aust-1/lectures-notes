@@ -107,3 +107,8 @@ machine learning:
   label: "Machine Learning"
   permalink: "/lecture-notes/it/machine-learning"
   description: "Notes de cours et documents pédagogiques de machine learning"
+
+network architecture:
+  label: "Network Architecture"
+  permalink: "/lecture-notes/it/network-architecture"
+  description: "Notes de cours et documents pédagogiques sur l'architecture des réseaux"

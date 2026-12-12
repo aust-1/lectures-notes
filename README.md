@@ -44,6 +44,7 @@ Notes de cours d'école d'ingénieur (mathématiques, sciences de l'ingénieur, 
 | -------------------------------------------- | ---------------------------------------------- |
 | Architecture                                 | `site/docs/it/architecture.md`                 |
 | Machine learning                             | `site/docs/it/machine-learning.md`             |
+| Network Architecture                         | `site/docs/it/network-architecture.md`         |
 | Écrire des maths en LaTeX                    | `site/docs/learning-materials/latex.md`        |
 | Tests unitaires (exemples en C# avec MSTest) | `site/docs/learning-materials/unit-testing.md` |
 
