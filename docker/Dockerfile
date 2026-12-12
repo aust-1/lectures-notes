@@ -29,6 +29,18 @@ ARG BUILD_DATE=unknown
 LABEL org.opencontainers.image.version=$VERSION \
     org.opencontainers.image.created=$BUILD_DATE
 
+# Notes en Markdown et llms.txt (site/plugins/markdown-export.ts) : affichés en texte UTF-8,
+# ni téléchargés (nginx ne connaît pas .md) ni lus en Latin-1 (.txt servi sans charset).
+# Fichier à part dans conf.d, inclus dans le bloc http après mime.types.
+COPY <<'NGINX' /etc/nginx/conf.d/markdown.conf
+types {
+    text/markdown md;
+}
+charset utf-8;
+# Valeurs par défaut de nginx, plus text/markdown
+charset_types text/xml text/plain text/vnd.wap.wml application/javascript application/rss+xml text/markdown;
+NGINX
+
 # Static site
 COPY --from=build /app/build /usr/share/nginx/html
 
