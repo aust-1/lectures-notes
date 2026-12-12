@@ -2,7 +2,7 @@
 title: Network Architecture
 description: Notes de cours sur les réseaux informatiques, du modèle OSI au routage IP, en passant par TCP/UDP, les services applicatifs, les VLAN, STP, les ACL et le NAT, avec la méthode de subnetting.
 slug: network-architecture
-tags: [lecture notes, A4, it, network architecture]
+tags: [lecture notes, A4, it, occ, network architecture]
 last_update:
   date: 2026-12-12
   author: Eliott A. Roussille

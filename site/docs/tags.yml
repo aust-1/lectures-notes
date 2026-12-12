@@ -38,6 +38,11 @@ science engineering:
   permalink: "/lecture-notes/science-engineering"
   description: "Notes de cours et documents pédagogiques de sciences de l'ingénieur"
 
+occ:
+  label: "Objets connectés et cybersécurité"
+  permalink: "/lecture-notes/occ"
+  description: "Notes de cours et documents pédagogiques d'objets connectés et cybersécurité"
+
 architecture:
   label: "Architecture des ordinateurs"
   permalink: "/lecture-notes/it/architecture"
