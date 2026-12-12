@@ -430,6 +430,26 @@ Le routeur choisit la route au **préfixe le plus long** qui correspond à la de
 
 Le statique convient aux petits réseaux stables et sert souvent à définir la route par défaut, même en complément d'un protocole dynamique.
 
+#### Lire une route statique
+
+Sur un routeur Cisco, une route statique se déclare avec `ip route <réseau> <masque> <next-hop>` :
+
+```text
+ip route 172.22.97.0 255.255.255.0 172.22.98.2
+```
+
+- **Adresse réseau de destination** (`172.22.97.0`) : le réseau à atteindre.
+- **Masque du réseau de destination** (`255.255.255.0`) : la taille de ce réseau, donc la plage d'adresses couverte par la route.
+- **Next-hop, ou prochain saut** (`172.22.98.2`) : l'adresse IP de l'interface du routeur voisin à qui transmettre le paquet.
+
+La commande se lit littéralement : « pour atteindre n'importe quelle adresse du réseau 172.22.97.0/24, transmettre le paquet au routeur dont l'adresse est 172.22.98.2 ».
+
+:::warning[Quel masque ?]
+
+Le masque est celui du **réseau de destination**, et non celui de la liaison vers le prochain routeur. Le next-hop, lui, appartient au réseau de cette liaison : il doit être directement joignable depuis le routeur qu'on configure.
+
+:::
+
 :::note[RIP et OSPF]
 
 - **RIP** : protocole à **vecteur de distance**, algorithme de **Bellman-Ford**, métrique = **nombre de sauts**, maximum **15** (16 = inaccessible). Simple mais convergence lente et faible passage à l'échelle. RIPv2 transporte le masque (classless).
