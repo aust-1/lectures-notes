@@ -3,6 +3,7 @@ import type { Config } from "@docusaurus/types";
 import type { PrismTheme } from "prism-react-renderer";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
+import markdownExport from "./plugins/markdown-export";
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -292,6 +293,8 @@ const config: Config = {
       "@docusaurus/plugin-client-redirects",
       { redirects: [{ from: "/intro", to: "/" }] },
     ],
+    // markdownExport : chaque note aussi en Markdown (/maths/algebra.md) et index /llms.txt
+    markdownExport,
   ],
 
   // Statistiques de visite (Rybbit auto-hébergé, sans cookie) ; l'ID vient du tableau de bord
