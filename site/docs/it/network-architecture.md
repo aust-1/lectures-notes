@@ -8,6 +8,9 @@ last_update:
   author: Eliott A. Roussille
 ---
 
+import IpAddressBits from "@site/src/components/network/IpAddressBits";
+import SubnetSimulator from "@site/src/components/network/SubnetSimulator";
+
 Cours en 6 CMO (introduction, couches 1-2, couche 3, couche 4, couche 7, sécurité et commutation) et TP sous Cisco Packet Tracer. La couche 3 (adressage, subnetting, routage) est le cœur du cours et de l'évaluation.
 
 ## Chapitre 1 : Introduction aux réseaux
@@ -255,6 +258,24 @@ Quatre opérations : adresser les hôtes, encapsuler (ajout de l'en-tête IP), r
 
 Une adresse IPv4 fait **32 bits**, notée en 4 octets décimaux (ex. 192.168.1.3 = `11000000.10101000.00000001.00000011`). Elle se décompose en **partie réseau** et **partie hôte**, séparées par le **masque** : une suite de 1 (réseau) suivie de 0 (hôte). Notation CIDR : 255.255.255.0 = **/24**.
 
+<details>
+<summary>Partie réseau, partie hôte et masque de sous-réseau</summary>
+
+Une adresse IP se divise initialement en deux parties :
+
+- **Partie réseau (Network ID)** : identifie le réseau auquel appartient la machine.
+- **Partie hôte (Host ID)** : identifie la machine à l'intérieur de ce réseau.
+
+C'est le **masque de sous-réseau** qui permet de déterminer où se trouve la séparation entre ces deux parties.
+
+**Le préfixe CIDR et le masque.** Prenons `192.168.1.42/24`. Le `/24` indique que les **24 premiers bits sont réservés au réseau**. Les bits restants sont réservés aux hôtes. Le masque s'obtient en mettant à 1 les bits de réseau et à 0 les bits d'hôte : ici 255.255.255.0.
+
+<IpAddressBits address="192.168.1.42" prefix={24} />
+
+Toutes les machines du même réseau partagent les 24 premiers bits (192.168.1) ; seul le dernier octet change d'une machine à l'autre. Avec 8 bits d'hôte, l'octet va de 0 (adresse réseau 192.168.1.0) à 255 (broadcast 192.168.1.255), soit 254 hôtes utilisables.
+
+</details>
+
 - **Adresse réseau** : bits hôte tous à 0.
 - **Adresse de broadcast** : bits hôte tous à 1.
 - Avec $H$ bits d'hôte : $2^H - 2$ **hôtes utilisables**.
@@ -294,6 +315,12 @@ $$
 $$
 
 Exemple : un /24 ($H = 8$) découpé avec $S = 3$ donne 8 sous-réseaux /27 de 30 hôtes. Plus on crée de sous-réseaux, moins il y a d'hôtes par sous-réseau.
+
+#### Simulateur interactif de subnetting
+
+Modifier le préfixe initial et le nombre de bits empruntés pour voir l'influence de chaque paramètre. Chaque sous-réseau perd deux adresses (réseau et broadcast) : plus on emprunte de bits, plus la part d'adresses réservées augmente.
+
+<SubnetSimulator />
 
 | Préfixe | Masque          | Adresses | Hôtes utiles |
 | ------- | --------------- | -------- | ------------ |

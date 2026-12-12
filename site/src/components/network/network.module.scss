@@ -1,0 +1,336 @@
+// Schémas interactifs du cours de réseau, dans la palette de la charte :
+// réseau → aplat bleu · sous-réseau → aplat orange · hôte → case vide à filet encre.
+
+.card {
+  // Bleu lisible en texte : le bleu de charte est trop sombre sur le fond noir.
+  --net-text: var(--er-blue);
+  --cell-border: color-mix(in srgb, var(--er-ink) 45%, transparent);
+  --rule: color-mix(in srgb, var(--er-ink) 18%, transparent);
+
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--er-surface) 70%, transparent);
+  color: var(--er-text);
+
+  :global([data-theme="dark"]) & {
+    --net-text: color-mix(in srgb, var(--er-blue) 45%, var(--er-ink));
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.label {
+  margin: 0;
+  font-family: var(--er-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--er-muted);
+}
+
+// == Grille de bits : 32 colonnes + un espace entre chaque octet ==
+.bitGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(8, minmax(0, 1fr)) 0.5rem
+    repeat(8, minmax(0, 1fr)) 0.5rem
+    repeat(8, minmax(0, 1fr)) 0.5rem
+    repeat(8, minmax(0, 1fr));
+  column-gap: 3px;
+  row-gap: 0.5rem;
+  margin-block: 1rem;
+}
+
+.octetValue {
+  text-align: center;
+  font-family: var(--er-font-display);
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  font-weight: 600;
+  color: var(--er-ink);
+}
+
+.bit {
+  display: grid;
+  place-items: center;
+  min-height: 1.9rem;
+  border: 1.5px solid transparent;
+  border-radius: 2px;
+  font-family: var(--er-font-mono);
+  font-size: clamp(0.55rem, 1.8vw, 1rem);
+  line-height: 1;
+}
+
+.bitTall {
+  min-height: 2.6rem;
+}
+
+// Défini avant les rôles : sa bordure transparente ne doit pas écraser celle de .host.
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1.5px solid transparent;
+}
+
+.network {
+  background: var(--er-blue);
+  color: var(--er-on-blue);
+}
+
+.subnet {
+  background: var(--er-signal);
+  color: var(--er-on-signal);
+}
+
+.host {
+  border-color: var(--cell-border);
+  color: var(--er-ink);
+}
+
+.textNetwork {
+  color: var(--net-text);
+}
+
+.textSubnet {
+  color: var(--er-signal-text);
+}
+
+.textHost {
+  color: var(--er-ink);
+}
+
+// == Accolades sous les bits ==
+.bracket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.bracketLine {
+  align-self: stretch;
+  height: 0.6rem;
+  border: 2px solid;
+  border-top: 0;
+}
+
+.lineNetwork {
+  border-color: var(--net-text);
+}
+
+.lineHost {
+  border-color: var(--er-ink);
+}
+
+.bracketLabel {
+  margin-top: 0.5rem;
+  font-family: var(--er-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.bracketCount {
+  font-size: 0.95rem;
+}
+
+// == Masque en tuiles ==
+.maskTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.maskTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.25rem;
+  background: color-mix(in srgb, var(--er-ink) 6%, transparent);
+}
+
+.maskBits {
+  font-family: var(--er-font-mono);
+  font-size: clamp(0.6rem, 1.6vw, 0.8rem);
+  letter-spacing: 0.05em;
+}
+
+.maskValue {
+  font-family: var(--er-font-mono);
+  font-weight: 600;
+  color: var(--er-ink);
+}
+
+// == Contrôles du simulateur ==
+.controlRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.select {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cell-border);
+  background: var(--er-bg);
+  color: var(--er-ink);
+  font-family: var(--er-font-mono);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.sliderHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+}
+
+.sliderValue {
+  font-family: var(--er-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--er-signal-text);
+}
+
+.slider {
+  width: 100%;
+  margin-top: 0.4rem;
+  accent-color: var(--er-signal);
+  cursor: pointer;
+}
+
+.select:focus-visible,
+.slider:focus-visible,
+.reset:focus-visible {
+  outline: 2px solid var(--er-signal);
+  outline-offset: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+}
+
+// == Résultats ==
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--rule);
+}
+
+.value {
+  margin-top: 0.3rem !important;
+  font-family: var(--er-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--er-ink);
+  overflow-wrap: anywhere;
+}
+
+.valueMono {
+  font-family: var(--er-font-mono);
+  font-size: 1.2rem;
+}
+
+.formula {
+  margin-top: 0.3rem !important;
+  font-family: "KaTeX_Main", "Times New Roman", serif;
+  font-size: 1.15rem;
+  color: var(--er-text);
+}
+
+.addressSplit {
+  margin-top: 1.25rem;
+}
+
+.splitBar {
+  display: flex;
+  height: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.splitUsable {
+  background: var(--er-ink);
+}
+
+.splitReserved {
+  flex: 1;
+  background: var(--er-signal);
+}
+
+.splitLegend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.reset {
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--cell-border);
+  background: transparent;
+  color: var(--er-ink);
+  font-family: var(--er-font-mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--er-ink) 8%, transparent);
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bitGrid {
+    grid-template-columns:
+      repeat(8, minmax(0, 1fr)) 0.3rem
+      repeat(8, minmax(0, 1fr)) 0.3rem
+      repeat(8, minmax(0, 1fr)) 0.3rem
+      repeat(8, minmax(0, 1fr));
+    column-gap: 1px;
+  }
+
+  .bit {
+    border-width: 1px;
+  }
+
+  .bracketLabel {
+    font-size: 0.95rem;
+  }
+
+  .bracketCount {
+    font-size: 0.8rem;
+  }
+}
