@@ -1,0 +1,377 @@
+// Simulateurs de routage. Palette de la charte (pas de vert) :
+// routeur courant → aplat bleu · destination → aplat orange ·
+// chemin et next-hop → encre, trait épais · le reste → filet gris.
+
+.field {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+// == Contrôle segmenté (boutons radio natifs : flèches du clavier incluses) ==
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border: 1px solid var(--cell-border);
+
+  label {
+    position: relative;
+    margin: 0;
+    padding: 0.55rem 0.5rem;
+    text-align: center;
+    font-family: var(--er-font-mono);
+    font-size: 0.9rem;
+    color: var(--er-ink);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    & + label {
+      border-left: 1px solid var(--cell-border);
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--er-ink) 8%, transparent);
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label:has(input:checked) {
+    background: var(--er-blue);
+    color: var(--er-on-blue);
+  }
+
+  label:has(input:focus-visible) {
+    outline: 2px solid var(--er-signal);
+    outline-offset: -2px;
+  }
+}
+
+.fullSelect {
+  width: 100%;
+}
+
+// == Schémas SVG ==
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1.5rem;
+  overflow: visible;
+  font-family: var(--er-font-text);
+
+  * {
+    transition:
+      fill 0.25s ease,
+      stroke 0.25s ease,
+      opacity 0.25s ease,
+      transform 0.4s ease;
+  }
+}
+
+.node {
+  fill: var(--er-surface);
+  stroke: var(--cell-border);
+  stroke-width: 1.5;
+}
+
+.nodeText {
+  fill: var(--er-ink);
+  font-size: 17px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.nodeName {
+  font-family: var(--er-font-display);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.nodeAddress {
+  font-family: var(--er-font-mono);
+  font-size: 13px;
+}
+
+.link {
+  stroke: var(--cell-border);
+  stroke-width: 3;
+}
+
+// États
+.current {
+  .node {
+    fill: var(--er-blue);
+    stroke: var(--er-blue);
+  }
+
+  .nodeText {
+    fill: var(--er-on-blue);
+  }
+}
+
+.destination {
+  .node {
+    fill: var(--er-signal);
+    stroke: var(--er-signal);
+  }
+
+  .nodeText {
+    fill: var(--er-on-signal);
+  }
+}
+
+.onPath .node {
+  stroke: var(--er-ink);
+  stroke-width: 3;
+}
+
+.pathLink {
+  stroke: var(--er-ink);
+  stroke-width: 5;
+}
+
+.destinationLink {
+  stroke: var(--er-signal);
+  stroke-width: 5;
+}
+
+.idle {
+  opacity: 0.55;
+}
+
+.caption {
+  font-family: var(--er-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--er-muted);
+}
+
+.captionCurrent {
+  fill: var(--net-text);
+}
+
+.captionStrong {
+  fill: var(--er-ink);
+}
+
+.arrow {
+  stroke: var(--er-ink);
+  stroke-width: 2.5;
+  fill: none;
+}
+
+.arrowHead {
+  fill: var(--er-ink);
+}
+
+.arrowLabel {
+  font-family: var(--er-font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--er-ink);
+}
+
+// == Résultats ==
+.facts {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+  }
+
+  dt {
+    font-weight: 400;
+    color: var(--er-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--er-font-mono);
+    font-weight: 600;
+    color: var(--er-ink);
+    text-align: right;
+  }
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--er-ink);
+  color: var(--er-bg);
+
+  code {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.notice {
+  margin-top: 1rem !important;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--er-ink);
+  background: color-mix(in srgb, var(--er-ink) 6%, transparent);
+}
+
+.error {
+  border-left-color: var(--er-signal);
+}
+
+// == Boutons ==
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--cell-border);
+  background: transparent;
+  color: var(--er-ink);
+  font-family: var(--er-font-mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--er-ink) 8%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--er-signal);
+    outline-offset: 2px;
+  }
+}
+
+.copyButton {
+  flex-shrink: 0;
+  border-color: color-mix(in srgb, var(--er-bg) 40%, transparent);
+  color: inherit;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--er-bg) 15%, transparent);
+  }
+}
+
+.primary {
+  border-color: var(--er-ink);
+  background: var(--er-ink);
+  color: var(--er-bg);
+
+  &:hover:not(:disabled) {
+    background: var(--er-text);
+  }
+}
+
+// == Trajet du paquet ==
+.packet {
+  .packetBody {
+    fill: var(--er-blue);
+  }
+
+  .packetFlap {
+    fill: none;
+    stroke: var(--er-on-blue);
+    stroke-width: 2;
+  }
+
+  .packetStem {
+    stroke: var(--er-blue);
+    stroke-width: 2.5;
+  }
+}
+
+.destinationLine {
+  font-family: var(--er-font-display);
+  font-size: 1.15rem;
+  text-align: center;
+  color: var(--er-ink);
+}
+
+.destinationLine,
+.stepHead {
+  margin-top: 0.75rem !important;
+}
+
+.stepHead {
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.stepTitle {
+  margin-top: 0.4rem !important;
+  font-family: var(--er-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--er-ink);
+}
+
+.stepText {
+  margin-top: 0.5rem !important;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+
+  > :first-child {
+    margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram *,
+  .segmented label,
+  .button {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .facts div {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .facts dd {
+    text-align: left;
+  }
+}

@@ -9,6 +9,8 @@ last_update:
 ---
 
 import IpAddressBits from "@site/src/components/network/IpAddressBits";
+import PacketJourneySimulator from "@site/src/components/network/PacketJourneySimulator";
+import StaticRoutingSimulator from "@site/src/components/network/StaticRoutingSimulator";
 import SubnetSimulator from "@site/src/components/network/SubnetSimulator";
 
 Cours en 6 CMO (introduction, couches 1-2, couche 3, couche 4, couche 7, sécurité et commutation) et TP sous Cisco Packet Tracer. La couche 3 (adressage, subnetting, routage) est le cœur du cours et de l'évaluation.
@@ -449,6 +451,16 @@ La commande se lit littéralement : « pour atteindre n'importe quelle adresse d
 Le masque est celui du **réseau de destination**, et non celui de la liaison vers le prochain routeur. Le next-hop, lui, appartient au réseau de cette liaison : il doit être directement joignable depuis le routeur qu'on configure.
 
 :::
+
+Le simulateur ci-dessous reprend la topologie du TD4 : pour chaque routeur et chaque réseau de destination, il indique si une route est nécessaire, le next-hop et la commande à saisir.
+
+<StaticRoutingSimulator />
+
+#### Trajet d'un paquet
+
+Chaque routeur décide seul, à partir de sa propre table de routage, à qui transmettre le paquet. Le next-hop n'est donc presque jamais la destination finale : c'est seulement le prochain routeur du chemin. Les adresses IP source et destination, elles, restent les mêmes de bout en bout (en l'absence de NAT).
+
+<PacketJourneySimulator />
 
 :::note[RIP et OSPF]
 
