@@ -677,6 +677,12 @@
       margin-top: 0;
     }
 
+    /* « Version Markdown », à la suite de « Éditer cette page » */
+    .er-markdown-link {
+      margin-left: 2ch;
+      white-space: nowrap;
+    }
+
     .theme-doc-footer-tags-row {
       margin-bottom: 1rem;
 
