@@ -8,13 +8,7 @@ last_update:
   author: Eliott A. Roussille
 ---
 
-Cours en 8 CM, inspiré de _Computer Systems: A Programmer's Perspective_ (Bryant et O'Hallaron, CMU). Les six premiers chapitres descendent du C jusqu'à la machine (bits, représentation des données, assembleur x86-64, pile, structures, mémoire), les deux derniers traitent de la qualité logicielle et des outils d'analyse. L'objectif : comprendre ce que la machine fait réellement d'un programme pour trouver les bugs et protéger un système embarqué des attaques.
-
-| Évaluation | Poids | Contenu                                                                   |
-| ---------- | ----- | ------------------------------------------------------------------------- |
-| Labs       | 40 %  | Data Lab (bits), Bomb Lab (reverse d'un binaire), Attack Lab (injection)  |
-| Rapport    | 30 %  | Analyse d'un projet avec SonarQube                                        |
-| Partiel    | 30 %  | Quiz de 45 min : exercices papier des TD/TDO et questions sur les 8 cours |
+Objectif : comprendre ce que la machine fait réellement d'un programme pour trouver les bugs et protéger un système embarqué des attaques.
 
 ## Chapitre 1 : Stockage de l'information
 
@@ -240,19 +234,19 @@ Les flags sont positionnés implicitement par l'arithmétique (pas par `leaq`), 
 - `cmpq b, a` : calcule `a - b` sans stocker le résultat. **L'ordre est inversé** : `cmpq $5, %rdx` puis `jle` saute si `rdx <= 5`.
 - `testq b, a` : calcule `a & b`. `testq %rax, %rax` teste si `rax` est nul ou négatif.
 
-| Saut      | Condition (après `cmp b, a`) | Flags testés         |
-| --------- | ---------------------------- | -------------------- |
-| `jmp`     | toujours                     | aucun                |
-| `je`/`jz` | `a == b`                     | `ZF`                 |
-| `jne`     | `a != b`                     | `~ZF`                |
-| `js`      | résultat négatif             | `SF`                 |
-| `jns`     | résultat positif ou nul      | `~SF`                |
-| `jg`      | `a > b` (signé)              | `~(SF ^ OF) & ~ZF`   |
-| `jge`     | `a >= b` (signé)             | `~(SF ^ OF)`         |
-| `jl`      | `a < b` (signé)              | `SF ^ OF`            |
-| `jle`     | `a <= b` (signé)             | `(SF ^ OF) \| ZF`    |
-| `ja`      | `a > b` (non signé)          | `~CF & ~ZF`          |
-| `jb`      | `a < b` (non signé)          | `CF`                 |
+| Saut      | Condition (après `cmp b, a`) | Flags testés       |
+| --------- | ---------------------------- | ------------------ |
+| `jmp`     | toujours                     | aucun              |
+| `je`/`jz` | `a == b`                     | `ZF`               |
+| `jne`     | `a != b`                     | `~ZF`              |
+| `js`      | résultat négatif             | `SF`               |
+| `jns`     | résultat positif ou nul      | `~SF`              |
+| `jg`      | `a > b` (signé)              | `~(SF ^ OF) & ~ZF` |
+| `jge`     | `a >= b` (signé)             | `~(SF ^ OF)`       |
+| `jl`      | `a < b` (signé)              | `SF ^ OF`          |
+| `jle`     | `a <= b` (signé)             | `(SF ^ OF) \| ZF`  |
+| `ja`      | `a > b` (non signé)          | `~CF & ~ZF`        |
+| `jb`      | `a < b` (non signé)          | `CF`               |
 
 En signé, `SF ^ OF` vaut 1 quand `a - b` est vraiment négatif : le signe du résultat est faux exactement quand il y a eu débordement. En non signé, `CF` vaut 1 quand `a - b` a demandé une retenue, c'est-à-dire quand `a < b`.
 
@@ -577,398 +571,83 @@ La pile `at 0x…: main (1.c:12)` donne la ligne fautive ; les lignes « by … 
 
 Quality gate passé ou échoué, bugs, vulnérabilités, _security hotspots_, _code smells_, couverture, duplications et sévérités. Savoir relier une règle signalée à une CWE ou à une règle MISRA / CERT.
 
-## Chapitre 10 : Exercices types corrigés
-
-Les corrigés sont repliés : refaire l'exercice avant de les ouvrir.
-
-### TD1+2 : stockage de l'information
-
-**Q2.** `optarith` calcule `(x << 5) - x` et `(y + 7) >> 3` si `y < 0`. Retrouver M et N.
-
-<details>
-<summary>Corrigé</summary>
-
-`(x << 5) - x = 32x - x = 31x`, donc **M = 31**. Le biais 7 = $2^3 - 1$ puis le décalage de 3 forment une division signée par 8, donc **N = 8**.
-
-</details>
-
-**Q3 à Q7.** Manipulations d'octets sur `x = 0x87654321`.
-
-<details>
-<summary>Corrigé</summary>
-
-```c
-x & 0xFFFF;                                  /* Q3 : 2 octets de poids faible           -> 0x00004321 */
-x ^ 0x00FFFFFF;                              /* Q4 : complémente tout sauf le MSB       -> 0x879ABCDE */
-x | 0xFF000000;                              /* Q5 : MSB à 0xFF                         -> 0xFF654321 */
-(x & 0xFF000000) | (y & 0x00FFFFFF);         /* Q6 : MSB de x, reste de y               -> 0x89543210 */
-
-unsigned replace_byte(unsigned x, int i, unsigned char b) {      /* Q7 */
-    int shift = i << 3;                                          /* i × 8 bits */
-    return (x & ~(0xFFu << shift)) | ((unsigned) b << shift);
-}
-```
-
-Le XOR avec un 1 inverse un bit, avec un 0 le laisse intact : c'est ce qui permet de complémenter une partie seulement du mot.
-
-</details>
-
-**Q8 à Q10.** `any_odd_one`, `lower_one_mask`, `odd_ones` (au plus 12 opérations).
-
-<details>
-<summary>Corrigé</summary>
-
-```c
-int any_odd_one(unsigned x) {
-    return !!(x & 0xAAAAAAAA);        /* 0xA = 1010 : masque des bits impairs */
-}
-
-int lower_one_mask(int n) {           /* 1 <= n <= 32 */
-    return (2u << (n - 1)) - 1;       /* évite 1 << 32, indéfini */
-}
-
-int odd_ones(unsigned x) {            /* 11 opérations */
-    x ^= x >> 16;
-    x ^= x >> 8;
-    x ^= x >> 4;
-    x ^= x >> 2;
-    x ^= x >> 1;
-    return x & 1;
-}
-```
-
-`odd_ones` replie le mot sur lui-même par XOR : après chaque étape, chaque bit de poids faible contient la parité de deux fois plus de bits. Le bit 0 final vaut 1 si le nombre de 1 est impair.
-
-</details>
-
-### TDO1 : représentation des données
-
-**Q1.** `strlonger` renvoie `strlen(s) - strlen(t) > 0`.
-
-<details>
-<summary>Corrigé</summary>
-
-`strlen` renvoie un `size_t` (non signé) : la différence est non signée, donc jamais négative. Dès que `s` est plus courte que `t`, la soustraction « boucle » vers une très grande valeur et la fonction renvoie 1. Correction : `return strlen(s) > strlen(t);`.
-
-</details>
-
-**Q2.** `tadd_ok` renvoie `(sum - x == y) && (sum - y == x)`.
-
-<details>
-<summary>Corrigé</summary>
-
-En arithmétique modulaire $2^{32}$, `(x + y) - x == y` est **toujours vrai**, même après un débordement : la fonction renvoie toujours 1. On détecte le débordement par les signes : deux positifs donnant un négatif, ou deux négatifs donnant un positif ou nul.
-
-```c
-int tadd_ok(int x, int y) {
-    int sum = (int) ((unsigned) x + (unsigned) y);   /* évite l'overflow signé, indéfini en C */
-    int neg_over = x < 0 && y < 0 && sum >= 0;
-    int pos_over = x >= 0 && y >= 0 && sum < 0;
-    return !neg_over && !pos_over;
-}
-```
-
-</details>
-
-**Q3.** Les dix expressions : toujours vraies, ou contre-exemple.
-
-<details>
-<summary>Corrigé</summary>
-
-| N°  | Expression                      | Réponse                                                           |
-| --- | ------------------------------- | ----------------------------------------------------------------- |
-| 1   | `(x<y) == (-x>-y)`              | Faux : `x = TMin`, `y = 0` (`-TMin = TMin`)                       |
-| 2   | `((x+y)<<4) + y-x == 17*y+15*x` | Toujours vrai : 16x + 16y + y − x = 15x + 17y, modulo $2^{32}$    |
-| 3   | `~x+~y+1 == ~(x+y)`             | Toujours vrai : `~x = -x-1`, donc les deux côtés valent −x−y−1    |
-| 4   | `ux-uy == -(y-x)`               | Toujours vrai : mêmes bits des deux côtés (x − y modulo $2^{32}$) |
-| 5   | `(x >= 0) \|\| (x < ux)`        | Faux : `x = -1` (comparé en non signé à lui-même)                 |
-| 6   | `((x >> 1) << 1) <= x`          | Toujours vrai : on met juste le bit 0 à zéro                      |
-| 7   | `f == -(-f)`                    | Toujours vrai : la négation inverse le bit de signe               |
-| 8   | `(f+d)-f == d`                  | Faux : `f = 1e20`, `d = 1.0` (le 1 est absorbé par l'arrondi)     |
-| 9   | `f == (float) (double) f`       | Toujours vrai : un `double` représente exactement tout `float`    |
-| 10  | `d == (double) (float) d`       | Faux : `d = 1e40` (infini en `float`) ou `d = 0.1` (précision)    |
-
-L'énoncé écrit la ligne 10 `d = (double) (float) d`, avec un seul `=` : l'intention est sûrement `==`, d'où la réponse ci-dessus. Prise à la lettre, c'est une affectation, qui vaut la nouvelle valeur de `d` : l'expression est vraie sauf si `(float) d` vaut 0 (`d = 0`, ou `d` trop petit pour un `float`, comme `1e-50`).
-
-Méthode : pour chaque ligne, tester TMin, le débordement, le mélange signé / non signé et l'arrondi flottant.
-
-</details>
-
-**Q4.** Classer une chaîne de 32 bits en zéro, normalisé, dénormalisé, ±Infinity ou NaN.
-
-<details>
-<summary>Corrigé</summary>
-
-Lire exp (bits 1 à 8) et frac (bits 9 à 31) : exp = `00000000` donne zéro si frac est nul, dénormalisé sinon ; exp = `11111111` donne ±Infinity (selon le bit de signe) si frac est nul, NaN sinon ; tout autre exp donne un normalisé. Ainsi `01000110011011011011010000000000` (exp = `10001100`) est normalisé : c'est 15213.0.
-
-</details>
-
-### TD3+4 : assembleur, bases et contrôle
-
-**Q2.** Suffixes : `%eax, (%rsp)` / `(%rax), %dx` / `$0xFF, %bl` / `(%rsp,%rdx,4), %dl` / `(%rdx), %rax` / `%dx, (%rax)`.
-
-<details>
-<summary>Corrigé</summary>
-
-`movl`, `movw`, `movb`, `movb`, `movq`, `movw` : la taille vient du registre (les registres d'adresse sont toujours 64 bits et ne comptent pas).
-
-</details>
-
-**Q3.** `decode` : `xorq %rsi,%rdi` ; `leaq (%rdx,%rdx,2),%rax` ; `salq $4,%rax` ; `andl $252645135,%edi` ; `subq %rdi,%rax`.
-
-<details>
-<summary>Corrigé</summary>
-
-```c
-long decode(long x, long y, long z) {
-    long t = (x ^ y) & 0x0F0F0F0F;   /* 252645135 = 0x0F0F0F0F */
-    return z * 48 - t;               /* (3z) << 4 = 48z */
-}
-```
-
-</details>
-
-**Q4.** Compléter `test` (if imbriqués).
-
-<details>
-<summary>Corrigé</summary>
-
-```c
-long test(long x, long y, long z) {
-    long val = y + z - x;
-    if (z > 5) {              /* cmpq $5, %rdx ; jle .L2 : on saute au else si z <= 5 */
-        if (y > 2) {          /* cmpq $2, %rsi ; jle .L1 */
-            val = x * z;
-        }
-    } else {
-        val = y * z;
-    }
-    return val;
-}
-```
-
-</details>
-
-**Q5.** Compléter `loop` et dire ce qu'elle calcule.
-
-<details>
-<summary>Corrigé</summary>
-
-```c
-int loop(unsigned int x) {
-    int val = 0;
-    while (x != 0) {     /* testl %edi, %edi ; jne .L3 (jump-to-middle) */
-        val ^= x;
-        x >>= 1;         /* shrl : décalage logique */
-    }
-    return val & 1;
-}
-```
-
-Le bit 0 de `val` est le XOR de tous les bits de `x` : la fonction renvoie la **parité** de `x` (1 si le nombre de bits à 1 est impair).
-
-</details>
-
-**Q6.** Reconstruire `switcher` à partir de la table de sauts.
-
-<details>
-<summary>Corrigé</summary>
-
-`cmpq $7` et `ja .L2` : indices 0 à 7, `.L2` est le default. La table donne : 0 vers `.L3`, 1, 3 et 6 vers `.L2`, 2 et 7 vers `.L5`, 4 vers `.L6`, 5 vers `.L7`. Le bloc `.L7` continue dans `.L3` : c'est le fall-through.
-
-```c
-switch (a) {
-case 5:                    /* A : .L7 */
-    c = b ^ 15;
-    /* fall through */
-case 0:                    /* B : .L3 */
-    val = c + 112;
-    break;
-case 2:                    /* C et D : .L5 */
-case 7:
-    val = (c + b) << 2;
-    break;
-case 4:                    /* E : .L6 directement, %rdi contient encore a */
-    val = a;
-    break;
-default:                   /* .L2 */
-    val = b;
-}
-```
-
-</details>
-
-**Q7.** Écrire `cread_alt`, compilable avec un `cmov` sûr.
-
-<details>
-<summary>Corrigé</summary>
-
-Le `cmov` évalue les deux branches : il ne faut jamais déréférencer `xp` s'il peut être nul. On choisit donc d'abord un pointeur toujours valide.
-
-```c
-long cread_alt(long *xp) {
-    long zero = 0;
-    long *p = xp ? xp : &zero;   /* choix entre deux adresses : cmov possible */
-    return *p;
-}
-```
-
-</details>
-
-### TDO2 : procédures
-
-**Q1.** Quelle fonction correspond à `movl (%rsi),%eax ; movl %eax,%edx ; addl (%rdi),%edx ; movl %edx,(%rsi)` ?
-
-<details>
-<summary>Corrigé</summary>
-
-`eax = *bp`, puis `*bp = *bp + *ap`, et on renvoie l'ancien `*bp` : c'est **`fun2`**.
-
-</details>
-
-**Q2.** Stack frame de `proc` (8 arguments).
-
-<details>
-<summary>Corrigé</summary>
-
-Les 6 premiers arguments passent en registres : `a1` dans `%rdi`, `a1p` dans `%rsi`, `a2` dans `%edx`, `a2p` dans `%rcx`, `a3` dans `%r8w`, `a3p` dans `%r9`. `a4` et `a4p` passent sur la pile, chacun dans un emplacement de 8 octets : à l'entrée de `proc`, l'adresse de retour est en `(%rsp)`, `a4` en `8(%rsp)` et `a4p` en `16(%rsp)`.
-
-</details>
-
-**Q3.** Ordre et types de `u, a, v, b` pour `movslq %edi,%rdi ; addq %rdi,(%rdx) ; addb %sil,(%rcx) ; movl $6,%eax`.
-
-<details>
-<summary>Corrigé</summary>
-
-`movslq` étend un `int` en `long` ; `addq` sur `(%rdx)` écrit un `long` ; `addb` sur `(%rcx)` écrit un `char` ; `sizeof(a) + sizeof(b) = 6` impose un `int` (4) et un `short` (2), le `short` étant tronqué à son octet bas par `addb`. Deux réponses :
-
-```c
-int procprob(int a, short b, long *u, char *v);
-int procprob(int b, short a, long *v, char *u);
-```
-
-</details>
-
-**Q4.** `rfun(unsigned long x)` : quelle valeur est rangée dans `%rbx`, et quel est le code C ?
-
-```text
-rfun:                       # x dans %rdi
-    movl   $0, %eax
-    testq  %rdi, %rdi
-    jne    .L8
-    ret
-.L8:
-    pushq  %rbx
-    movq   %rdi, %rbx
-    shrq   $2, %rdi
-    call   rfun
-    addq   %rbx, %rax
-    popq   %rbx
-    ret
-```
-
-<details>
-<summary>Corrigé</summary>
-
-- `movl $0, %eax`, `testq`, `jne .L8`, `ret` : si `x == 0`, la fonction renvoie 0 sans rien empiler.
-- Sinon, `%rbx` est sauvegardé (`pushq`, il est callee-saved) puis reçoit **`x`**, pour le conserver à travers l'appel récursif. C'est la réponse à la première question.
-- `shrq $2, %rdi` prépare l'argument `nx = x >> 2` (décalage logique, `x` est non signé), puis `call rfun`.
-- `addq %rbx, %rax` ajoute `x` au résultat `rv`, et `popq %rbx` restaure la valeur de l'appelant avant le `ret`.
-
-```c
-long rfun(unsigned long x) {
-    if (x == 0)
-        return 0;
-    unsigned long nx = x >> 2;
-    long rv = rfun(nx);
-    return x + rv;
-}
-```
-
-</details>
-
-### TD5+6 : structures de données
-
-**Q1.** `struct s { char c[3]; long l; int i; double d; int p; }` : offsets, taille, réordonnancement.
-
-<details>
-<summary>Corrigé</summary>
-
-`c` en 0 (3 octets, puis 5 de padding), `l` en 8, `i` en 16 (4 de padding), `d` en 24, `p` en 32 : 36 octets arrondis à **40** (multiple de 8). Réordonné du plus gros au plus petit, `{ long l; double d; int i; int p; char c[3]; }` : 0, 8, 16, 20, 24, soit 27 octets arrondis à **32**.
-
-</details>
-
-**Q2.** `struct1` et `union1` avec `char c; double *p; int i; double d; short s;`.
-
-<details>
-<summary>Corrigé</summary>
-
-`struct1` : `c` 0, `p` 8, `i` 16, `d` 24, `s` 32, soit 34 octets arrondis à **40**. `union1` : taille du plus gros champ, **8** octets, alignée sur 8.
-
-</details>
-
-**Q3.** `array1[i][j] = array2[j][i]` : retrouver M et N.
-
-<details>
-<summary>Corrigé</summary>
-
-`%rax = (i << 4) - i + j = 15i + j` est l'index dans `array1[M][N]`, soit `i × N + j` : **N = 15**. `%rdx = 5j`, puis `%rcx = i + 2 × 5j = 10j + i` est l'index dans `array2[N][M]`, soit `j × M + i` : **M = 10**.
-
-</details>
-
-**Q4.** `long A[R][S][T]` et `sizeof(A) = 3640` : retrouver R, S et T.
-
-<details>
-<summary>Corrigé</summary>
-
-`%rdx = 3j`, puis `j + 4 × 3j = 13j` ; `%rsi = (i << 6) + i = 65i` ; l'index vaut `65i + 13j + k = i × S × T + j × T + k`. Donc **T = 13**, S × T = 65 donne **S = 5**, et R × 65 × 8 = 3640 donne **R = 7**.
-
-</details>
-
-**Q5.** Retrouver `CNT` et `a_struct` depuis le désassemblage de `test`.
-
-<details>
-<summary>Corrigé</summary>
-
-- `%rax = 5i` puis `add 0x8(%rsi,%rdx,8)` lit le mot à `bp + 8 + 40i` : `a` commence à l'offset 8, un `a_struct` fait **40 octets**, et son premier champ est `idx` (8 octets, ajouté à `5i`).
-- L'écriture `mov %rdx,0x10(%rsi,%rax,8)` vise `bp + 16 + 8 × (5i + idx)` = `bp + 8 + 40i + 8 + 8 × idx` : `x` est à l'offset 8 dans `a_struct`, avec des éléments de 8 octets.
-- `last` est à `0x120` = 288 = 8 + 40 × CNT, donc **CNT = 7**.
-
-```c
-typedef struct {
-    long idx;
-    long x[4];   /* 8 + 4 × 8 = 40 octets */
-} a_struct;
-```
-
-</details>
-
-### TDO3 : buffer overflow
-
-**Q1.** `get_line` (`char buf[4]`, `gets(buf)`, `push %rbx ; sub $0x10,%rsp`), appelée avec l'adresse de retour `0x400776` et `%rbx = 0x0123456789ABCDEF`. Entrée : `0123456789012345678901234`.
-
-<details>
-<summary>Corrigé</summary>
-
-| Adresse  | Avant `gets`                      | Après `gets`                                                  |
-| -------- | --------------------------------- | ------------------------------------------------------------- |
-| rsp + 24 | adresse de retour `0x400776`      | `00 00 00 00 00 40 00 34` → **`0x400034`**                    |
-| rsp + 16 | `%rbx` sauvé `0x0123456789ABCDEF` | `33 32 31 30 39 38 37 36` (caractères 16 à 23 : « 67890123 ») |
-| rsp + 8  | libre                             | `35 34 33 32 31 30 39 38` (« 89012345 »)                      |
-| rsp      | `buf` et libre                    | `37 36 35 34 33 32 31 30` (« 01234567 »)                      |
-
-Chaque case est lue comme un mot de 8 octets en little endian : le premier caractère est l'octet de poids faible.
-
-1. Les 25 caractères et le `\0` occupent 26 octets : 16 pour la zone locale, 8 pour `%rbx` sauvé, 2 sur l'adresse de retour (`34` puis `00`).
-2. Le programme tente de retourner en **`0x400034`**.
-3. **`%rbx`** est restauré corrompu (le `pop` lit `0x3332313039383736`).
-4. Autres bugs : `malloc(strlen(buf))` oublie l'octet du `\0` (il faut `strlen(buf) + 1`), et le retour de `malloc` n'est pas testé (`NULL` possible).
-
-</details>
-
 ## Préparer le partiel
 
 Quiz de 45 minutes : exercices papier proches des TD/TDO et questions sur les 8 cours, y compris l'interprétation de sorties d'outils (chapitre 9).
+
+<details>
+<summary>Synthèse : aide-mémoire et QCM d'entraînement</summary>
+
+**Entiers.**
+
+| `w` bits | UMax                                | TMin                             | TMax                                |
+| -------- | ----------------------------------- | -------------------------------- | ----------------------------------- |
+| 8        | 255 (`0xFF`)                        | −128 (`0x80`)                    | 127 (`0x7F`)                        |
+| 64       | $2^{64} - 1$ (`0xFFFFFFFFFFFFFFFF`) | $-2^{63}$ (`0x8000000000000000`) | $2^{63} - 1$ (`0x7FFFFFFFFFFFFFFF`) |
+
+- Opposé : `-x = ~x + 1 = (x ^ 0xFF…FF) + 1`.
+- TMin est son propre opposé : sur 4 bits, `1000` est égal à son complément à deux.
+- Tailles x86-64 : `char` 1, `short` 2, `int` 4, `float` 4, `long` 8, `double` 8, pointeur 8 octets.
+
+**Flottants IEEE 754.**
+
+- Simple 1/8/23 bits, bias 127 ; double 1/11/52 bits, bias 1023.
+- Décoder `1 10000011 1010…0` : signe négatif, $E = 131 - 127 = 4$, $M = 1.101_2 = 1.625$, soit $-1.625 \times 2^4 = -26$.
+- 0.5 = $1.0 \times 2^{-1}$ : frac entièrement à 0 et exposant $E = -1$ (exp = 126).
+- `(x + y) + z` peut différer de `x + (y + z)` pour des flottants, jamais pour des entiers (arithmétique modulaire).
+
+**Registres x86-64.**
+
+| 64 bits _(Quadword)_   | 32 bits _(Longword)_ | 16 bits _(Word)_ | 8 bits bas _(Byte)_ |
+| ---------------------- | -------------------- | ---------------- | ------------------- |
+| **`%rdi`**             | `%edi`               | `%di`            | `%dil`              |
+| **`%rsi`**             | `%esi`               | `%si`            | `%sil`              |
+| **`%rdx`**             | `%edx`               | `%dx`            | `%dl`               |
+| **`%rcx`**             | `%ecx`               | `%cx`            | `%cl`               |
+| **`%rax`**             | `%eax`               | `%ax`            | `%al`               |
+| **`%rsp`**             | `%esp`               | `%sp`            | `%spl`              |
+| **`%rbx`**             | `%ebx`               | `%bx`            | `%bl`               |
+| **`%rbp`**             | `%ebp`               | `%bp`            | `%bpl`              |
+| **`%r8`** à **`%r15`** | `%r8d` …             | `%r8w` …         | `%r8b` …            |
+
+- Arguments 1 à 6 : `%rdi %rsi %rdx %rcx %r8 %r9` (6 au maximum en registres, la suite sur la pile) ; retour dans `%rax`.
+- Chaque registre est soit caller-saved, soit callee-saved (`%rbx %rbp %r12-%r14`).
+- `%rsp` pointe sur le sommet de pile ; `%rip` contient l'adresse de la **prochaine instruction** à exécuter.
+- `pop` **incrémente** `%rsp` (la pile croît vers les adresses basses), `push` le décrémente.
+
+**Instructions : seul le suffixe change avec la taille.**
+
+Syntaxe AT&T : la source (l'opérande) d'abord, la destination (là où va le résultat) en dernier. Suffixe `b` = 1, `w` = 2, `l` = 4, `q` = 8 octets.
+
+| Instruction                   | Opérandes    | Effet                                                                     |
+| ----------------------------- | ------------ | ------------------------------------------------------------------------- |
+| `movb movw movl movq`         | `S, D`       | `D = S` (jamais mémoire vers mémoire)                                     |
+| `movzbl movslq` …             | `S, D`       | copie vers plus grand en complétant par des 0 (`z`) ou par le signe (`s`) |
+| `leal leaq`                   | `adr, D`     | `D = adresse` calculée, sans lire la mémoire ni toucher aux flags         |
+| `add sub imul`                | `S, D`       | `D = D + S`, `D = D - S`, `D = D × S`                                     |
+| `sal` (= `shl`), `sar`, `shr` | `k, D`       | décalage à gauche, à droite arithmétique, à droite logique                |
+| `and or xor`                  | `S, D`       | bit à bit (`xorl %eax, %eax` met `%eax` à 0)                              |
+| `inc dec neg not`             | `D`          | `D + 1`, `D - 1`, `-D`, `~D`                                              |
+| `cmp`                         | `b, a`       | flags de `a - b`, sans rien stocker                                       |
+| `test`                        | `b, a`       | flags de `a & b`, sans rien stocker                                       |
+| `cmovX`, `setX`, `jX`         | selon le cas | déplacement, mise à 0/1 ou saut si la condition X est vraie               |
+
+Adressage : `D(Rb, Ri, S)` = `Mem[Rb + S × Ri + D]` avec `S` dans `{1, 2, 4, 8}`. Multiplications par `lea` : `leal (%rdi,%rdi,8), %eax` puis `addl %eax, %eax` donne $9a \times 2 = 18a$ ; `leaq (%rdi,%rdi,2), %rax` puis `salq $2, %rax` donne $12x$.
+
+Flags : CF retenue (débordement non signé), ZF résultat nul, SF résultat négatif, OF débordement signé. Sauts signés `jg jge jl jle`, non signés `ja jb` (table complète au chapitre 3).
+
+**Questions du QCM d'entraînement.**
+
+- Analyse et exécute le code ligne par ligne : **interpréteur** ; traduit tout le programme en langage machine : **compilateur**.
+- Le compilateur n'utilise `cmov` que s'il n'y a **ni** calcul coûteux, **ni** calcul risqué, **ni** effet de bord.
+- Contre les buffer overflows : canary, pile non exécutable, fonctions C sûres et randomisation de la pile, **toutes**.
+- Un gadget ROP finit par l'octet `0xc3` = **195** (`ret`).
+- Validation : _are we building the right system?_ Vérification : _are we building the system right?_
+- Un logiciel embarqué doit être **à la fois safe et secure**.
+- Analyse dynamique : à l'**exécution** (run-time) ; analyse statique : sur le code **source comme sur le binaire**.
+- SonarQube, analyse statique légère, s'utilise en **phase de développement**.
+
+</details>
 
 :::tip[À savoir par cœur]
 
