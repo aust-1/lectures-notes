@@ -122,3 +122,8 @@ network architecture:
   label: "Network Architecture"
   permalink: "/lecture-notes/it/network-architecture"
   description: "Notes de cours et documents pédagogiques sur l'architecture des réseaux"
+
+securing embedded software:
+  label: "Securing Embedded Software"
+  permalink: "/lecture-notes/it/securing-embedded-software"
+  description: "Notes de cours et documents pédagogiques sur la sécurisation du logiciel embarqué"

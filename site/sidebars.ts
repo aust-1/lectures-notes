@@ -46,7 +46,12 @@ const sidebars: SidebarsConfig = {
       label: "Informatique",
       collapsed: true,
       collapsible: true,
-      items: ["it/architecture", "it/machine-learning", "it/network-architecture"],
+      items: [
+        "it/architecture",
+        "it/machine-learning",
+        "it/network-architecture",
+        "it/securing-embedded-software",
+      ],
     },
     {
       type: "category",
