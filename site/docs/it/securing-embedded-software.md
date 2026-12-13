@@ -16,8 +16,6 @@ Cours en 8 CM, inspiré de _Computer Systems: A Programmer's Perspective_ (Bryan
 | Rapport    | 30 %  | Analyse d'un projet avec SonarQube                                        |
 | Partiel    | 30 %  | Quiz de 45 min : exercices papier des TD/TDO et questions sur les 8 cours |
 
-Le cœur des points se joue sur les chapitres 2 à 6 : c'est là que tombent les exercices de reverse (asm vers C, offsets, alignements, constantes).
-
 ## Chapitre 1 : Stockage de l'information
 
 ### Architecture et chaîne de compilation
@@ -242,19 +240,27 @@ Les flags sont positionnés implicitement par l'arithmétique (pas par `leaq`), 
 - `cmpq b, a` : calcule `a - b` sans stocker le résultat. **L'ordre est inversé** : `cmpq $5, %rdx` puis `jle` saute si `rdx <= 5`.
 - `testq b, a` : calcule `a & b`. `testq %rax, %rax` teste si `rax` est nul ou négatif.
 
-| Saut      | Condition (après `cmp b, a`) | Saut  | Condition           |
-| --------- | ---------------------------- | ----- | ------------------- |
-| `jmp`     | toujours                     | `js`  | négatif             |
-| `je`/`jz` | `a == b`                     | `jne` | `a != b`            |
-| `jg`      | `a > b` (signé)              | `jge` | `a >= b` (signé)    |
-| `jl`      | `a < b` (signé)              | `jle` | `a <= b` (signé)    |
-| `ja`      | `a > b` (non signé)          | `jb`  | `a < b` (non signé) |
+| Saut      | Condition (après `cmp b, a`) | Flags testés         |
+| --------- | ---------------------------- | -------------------- |
+| `jmp`     | toujours                     | aucun                |
+| `je`/`jz` | `a == b`                     | `ZF`                 |
+| `jne`     | `a != b`                     | `~ZF`                |
+| `js`      | résultat négatif             | `SF`                 |
+| `jns`     | résultat positif ou nul      | `~SF`                |
+| `jg`      | `a > b` (signé)              | `~(SF ^ OF) & ~ZF`   |
+| `jge`     | `a >= b` (signé)             | `~(SF ^ OF)`         |
+| `jl`      | `a < b` (signé)              | `SF ^ OF`            |
+| `jle`     | `a <= b` (signé)             | `(SF ^ OF) \| ZF`    |
+| `ja`      | `a > b` (non signé)          | `~CF & ~ZF`          |
+| `jb`      | `a < b` (non signé)          | `CF`                 |
+
+En signé, `SF ^ OF` vaut 1 quand `a - b` est vraiment négatif : le signe du résultat est faux exactement quand il y a eu débordement. En non signé, `CF` vaut 1 quand `a - b` a demandé une retenue, c'est-à-dire quand `a < b`.
 
 `setX` écrit 0 ou 1 dans un registre 8 bits selon la même condition.
 
 ### Déplacement conditionnel (cmov)
 
-Le compilateur peut calculer les deux branches puis choisir avec `cmovX` : pas de saut, donc pas de rupture du pipeline. C'est **interdit** quand une branche est coûteuse, risquée (`p ? *p : 0` déréférencerait `p` même nul) ou a des effets de bord (`x > 0 ? x *= 7 : x += 3`).
+Le compilateur peut calculer les deux branches puis choisir avec `cmovX` : pas de saut, donc pas de rupture du pipeline. gcc ne l'utilise que quand c'est sûr : le compilateur l'évite quand une branche est coûteuse, risquée (`p ? *p : 0` déréférencerait `p` même nul) ou a des effets de bord (`x > 0 ? x *= 7 : x += 3`).
 
 ### Boucles
 
@@ -398,7 +404,7 @@ gcc réserve 24 octets (`sub $0x18, %rsp`) : `buf` est en bas, l'adresse de reto
 2. **Protections système** :
    - **randomisation de la pile** (ASLR) : un décalage aléatoire à chaque exécution empêche de prédire l'adresse du code injecté ;
    - **pile non exécutable** (bit NX) : du code injecté dans la pile ne peut pas s'exécuter.
-3. **Canary** (`-fstack-protector`, actif par défaut) : une valeur secrète placée juste au-dessus du buffer, vérifiée avant le `ret`. Si elle a changé : `*** stack smashing detected ***`.
+3. **Canary** (`-fstack-protector`, actif par défaut avec gcc) : une valeur secrète placée juste au-dessus du buffer, vérifiée avant le `ret`. Si elle a changé : `*** stack smashing detected ***`.
 4. **Analyse statique** du code (chapitre 8).
 
 ```text
@@ -681,6 +687,8 @@ int tadd_ok(int x, int y) {
 | 8   | `(f+d)-f == d`                  | Faux : `f = 1e20`, `d = 1.0` (le 1 est absorbé par l'arrondi)     |
 | 9   | `f == (float) (double) f`       | Toujours vrai : un `double` représente exactement tout `float`    |
 | 10  | `d == (double) (float) d`       | Faux : `d = 1e40` (infini en `float`) ou `d = 0.1` (précision)    |
+
+L'énoncé écrit la ligne 10 `d = (double) (float) d`, avec un seul `=` : l'intention est sûrement `==`, d'où la réponse ci-dessus. Prise à la lettre, c'est une affectation, qui vaut la nouvelle valeur de `d` : l'expression est vraie sauf si `(float) d` vaut 0 (`d = 0`, ou `d` trop petit pour un `float`, comme `1e-50`).
 
 Méthode : pour chaque ligne, tester TMin, le débordement, le mélange signé / non signé et l'arrondi flottant.
 
