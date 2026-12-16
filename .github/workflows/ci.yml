@@ -1,5 +1,5 @@
 name: CI
-# Vérifie chaque pull request avant fusion : typecheck et build du site, puis build de l'image
+# Vérifie chaque pull request avant fusion : typecheck, tests et build du site, puis build de l'image
 # Docker sans publication. Ni push sur GHCR ni déploiement (voir build-and-deploy.yml).
 
 on:
@@ -43,6 +43,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
 
       - name: Build
         run: pnpm build
