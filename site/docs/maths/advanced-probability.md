@@ -598,8 +598,6 @@ Notons $c = \frac{2(b-\mu)}{\sigma^2}$.
 
 ## Préparer le partiel
 
-1 h 30, sans documents ni calculatrice : les exercices reprennent ceux des CMo, plus un QCM de cours. Les rédactions types comptent autant que les résultats.
-
 :::caution[Pièges du QCM]
 
 - **Hypothèses oubliées** : continuité décroissante sans $\mu(A_1) < \infty$ ; TCD sans majorant indépendant de $n$ ; BC2 sans indépendance ; LFGN sans indépendance ; $\mathbb E[M_T] = \mathbb E[M_0]$ sans $T < \infty$ p.s. et domination ; martingale sans intégrabilité ; espérance conditionnelle sans $Y \in L^1$.
