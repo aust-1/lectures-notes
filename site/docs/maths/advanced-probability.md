@@ -125,11 +125,11 @@ $f : (\Omega, \mathcal T) \to (\mathbb R, \mathcal B(\mathbb R))$ est **mesurabl
 
 ### Intégrale de Lebesgue
 
-L'intégrale généralise la somme pondérée. L'**indicatrice** $\mathbf 1_A$ vaut 1 sur $A$ et 0 ailleurs, donc son intégrale est le poids $\mu(A)$. Une **fonction étagée** prend un nombre fini de valeurs et se décompose en indicatrices pondérées. Pour le gain du dé, $\mathbb E[Y]=\int Y\,dP=10\,P(\{6\})=10/6$. On appelle cette intégrale par rapport à $P$ l'**espérance**.
+L'intégrale généralise la somme pondérée. L'**indicatrice** $\mathbb{1}_A$ vaut 1 sur $A$ et 0 ailleurs, donc son intégrale est le poids $\mu(A)$. Une **fonction étagée** prend un nombre fini de valeurs et se décompose en indicatrices pondérées. Pour le gain du dé, $\mathbb E[Y]=\int Y\,dP=10\,P(\{6\})=10/6$. On appelle cette intégrale par rapport à $P$ l'**espérance**.
 
 Construction en trois étapes :
 
-1. **Fonction étagée positive** $f = \sum_{i=1}^n a_i \mathbf 1_{A_i}$ : $\int f\, d\mu = \sum_i a_i\, \mu(A_i)$.
+1. **Fonction étagée positive** $f = \sum_{i=1}^n a_i \mathbb{1}_{A_i}$ : $\int f\, d\mu = \sum_i a_i\, \mu(A_i)$.
 2. **Fonction mesurable positive** : $\int f\, d\mu = \sup\{\int g\, d\mu,\ g \text{ étagée},\ 0 \le g \le f\}$ (valeur dans $[0, +\infty]$). Toute $f \ge 0$ est limite croissante de fonctions étagées.
 3. **Fonction intégrable** ($\int \lvert f \rvert\, d\mu < \infty$, on note $f \in L^1$) : $\int f = \int f^+ - \int f^-$ avec $f^+ = \max(f, 0)$ et $f^- = \max(-f, 0)$.
 
@@ -288,14 +288,14 @@ Soit $Y \in L^1$ et $\mathcal G \subset \mathcal T$ une sous-tribu. L'**espéran
 
 1. $Z$ est **$\mathcal G$-mesurable** ;
 2. $Z \in L^1$ ;
-3. pour tout $G \in \mathcal G$, $\mathbb E[\mathbf 1_G Y] = \mathbb E[\mathbf 1_G Z]$.
+3. pour tout $G \in \mathcal G$, $\mathbb E[\mathbb{1}_G Y] = \mathbb E[\mathbb{1}_G Z]$.
 
 C'est une **variable aléatoire**, pas un nombre : la meilleure approximation de $Y$ connaissant l'information $\mathcal G$. On note $\mathbb E[Y \mid X] = \mathbb E[Y \mid \sigma(X)]$, qui s'écrit $h(X)$ pour une fonction borélienne $h$.
 
 Si $Y \in L^2$, $\mathbb E[Y \mid \mathcal G]$ est la **projection orthogonale** de $Y$ sur $L^2(\mathcal G)$ : elle minimise $\mathbb E\big[(Y - Z)^2\big]$ parmi les $Z$ $\mathcal G$-mesurables de carré intégrable.
 
 :::info[Exemple : tribu engendrée par une partition]
-Si $\mathcal G = \sigma(B_1, \dots, B_n)$ avec $(B_i)$ une partition de $\Omega$ et $P(B_i) > 0$, alors $\mathbb E[Y \mid \mathcal G] = \sum_i \dfrac{\mathbb E[Y \mathbf 1_{B_i}]}{P(B_i)} \mathbf 1_{B_i}$ : sur chaque $B_i$, c'est la moyenne de $Y$ sur $B_i$. Pour un dé et $\mathcal G$ engendrée par $\{1, 3\}, \{2, 4\}, \{5\}, \{6\}$, on obtient 2 sur $\{1, 3\}$, 3 sur $\{2, 4\}$, 5 sur $\{5\}$ et 6 sur $\{6\}$.
+Si $\mathcal G = \sigma(B_1, \dots, B_n)$ avec $(B_i)$ une partition de $\Omega$ et $P(B_i) > 0$, alors $\mathbb E[Y \mid \mathcal G] = \sum_i \dfrac{\mathbb E[Y \mathbb{1}_{B_i}]}{P(B_i)} \mathbb{1}_{B_i}$ : sur chaque $B_i$, c'est la moyenne de $Y$ sur $B_i$. Pour un dé et $\mathcal G$ engendrée par $\{1, 3\}, \{2, 4\}, \{5\}, \{6\}$, on obtient 2 sur $\{1, 3\}$, 3 sur $\{2, 4\}$, 5 sur $\{5\}$ et 6 sur $\{6\}$.
 :::
 
 ### Propriétés
@@ -397,7 +397,7 @@ Chaîne de rédaction (exercice 9) : martingale, puis $T$ temps d'arrêt, puis $
 
 On compte les appels reçus par un standard depuis son ouverture. $N_t$ est le nombre reçu jusqu'à l'instant $t$, et $N_{s+t}-N_s$ compte les appels dans $]s,s+t]$. Dans ce modèle, les comptages sur des intervalles disjoints sont indépendants et leur loi dépend de la durée. Pour $\lambda=3$ appels par heure, on attend en moyenne 6 appels en 2 heures et la probabilité de n'en recevoir aucun sur ces 2 heures vaut $e^{-6}$.
 
-Un **processus de comptage** associé à des instants d'arrivée $0 < T_1 < T_2 < \dots$ est $N_t = \sum_{j \ge 1} \mathbf 1_{\{T_j \le t\}}$, le nombre d'arrivées jusqu'à $t$, instant $t$ inclus. En posant $T_0=0$, on a $\{N_t \ge n\} = \{T_n \le t\}$ et $\{N_t = n\} = \{T_n \le t < T_{n+1}\}$.
+Un **processus de comptage** associé à des instants d'arrivée $0 < T_1 < T_2 < \dots$ est $N_t = \sum_{j \ge 1} \mathbb{1}_{\{T_j \le t\}}$, le nombre d'arrivées jusqu'à $t$, instant $t$ inclus. En posant $T_0=0$, on a $\{N_t \ge n\} = \{T_n \le t\}$ et $\{N_t = n\} = \{T_n \le t < T_{n+1}\}$.
 
 :::note[Processus de Poisson d'intensité $\lambda > 0$]
 Processus de comptage tel que :
@@ -447,10 +447,10 @@ Pour $X$ $\mathcal G$-mesurable (avec $XY$ et $X\, \mathbb E[Y \mid \mathcal G]$
 <details>
 <summary>Corrigé</summary>
 
-On vérifie la caractérisation : $X\, \mathbb E[Y \mid \mathcal G]$ est $\mathcal G$-mesurable (produit de deux variables $\mathcal G$-mesurables), intégrable par hypothèse, et il reste à montrer $\mathbb E[\mathbf 1_A XY] = \mathbb E\big[\mathbf 1_A X\, \mathbb E[Y \mid \mathcal G]\big]$ pour tout $A \in \mathcal G$. On procède en quatre étapes :
+On vérifie la caractérisation : $X\, \mathbb E[Y \mid \mathcal G]$ est $\mathcal G$-mesurable (produit de deux variables $\mathcal G$-mesurables), intégrable par hypothèse, et il reste à montrer $\mathbb E[\mathbb{1}_A XY] = \mathbb E\big[\mathbb{1}_A X\, \mathbb E[Y \mid \mathcal G]\big]$ pour tout $A \in \mathcal G$. On procède en quatre étapes :
 
-1. **Indicatrice** $X = \mathbf 1_B$, $B \in \mathcal G$ : $A \cap B \in \mathcal G$, donc par définition $\mathbb E[\mathbf 1_{A \cap B} Y] = \mathbb E\big[\mathbf 1_{A \cap B}\, \mathbb E[Y \mid \mathcal G]\big]$.
-2. **Étagée** $X = \sum_i a_i \mathbf 1_{B_i}$ : par linéarité.
+1. **Indicatrice** $X = \mathbb{1}_B$, $B \in \mathcal G$ : $A \cap B \in \mathcal G$, donc par définition $\mathbb E[\mathbb{1}_{A \cap B} Y] = \mathbb E\big[\mathbb{1}_{A \cap B}\, \mathbb E[Y \mid \mathcal G]\big]$.
+2. **Étagée** $X = \sum_i a_i \mathbb{1}_{B_i}$ : par linéarité.
 3. **Positive** ($X \ge 0$, et d'abord $Y \ge 0$) : il existe des étagées $0 \le X_n \uparrow X$ ; on applique l'étape 2 à $X_n$ puis **Beppo Levi** des deux côtés ($\mathbb E[Y \mid \mathcal G] \ge 0$ par positivité).
 4. **Cas général** : $X = X^+ - X^-$ et $Y = Y^+ - Y^-$, puis linéarité.
 
@@ -642,7 +642,7 @@ Sur un ensemble dénombrable, exprimer $\int f\, d\mu$ pour $\mu = \sum_n p_n \d
 <details>
 <summary>Corrigé</summary>
 
-- $\int f\, d\mu = \sum_n p_n f(x_n)$ : vrai pour une indicatrice ($\mu(A) = \sum_n p_n \mathbf 1_A(x_n)$), puis par linéarité pour une étagée, puis par Beppo Levi pour $f \ge 0$.
+- $\int f\, d\mu = \sum_n p_n f(x_n)$ : vrai pour une indicatrice ($\mu(A) = \sum_n p_n \mathbb{1}_A(x_n)$), puis par linéarité pour une étagée, puis par Beppo Levi pour $f \ge 0$.
 - Bernoulli : $\mu(\{0, 1\}) = 1 - p + p = 1$. $\int x\, d\mu = p$ et $\int \cos\frac{\pi x}{4}\, d\mu = (1 - p) \cos 0 + p \cos\frac\pi4 = 1 - p + p\frac{\sqrt2}{2}$.
 
 </details>
@@ -711,7 +711,7 @@ $$
 
 ### Ruine d''une assurance (annale 2025, exercice 4)
 
-$X_{n+1} = X_n + b - Z_n$ avec $X_0 = 1$, $Z_n \sim \mathcal N(\mu, \sigma^2)$ indépendantes et $\mu < b$. Montrer que $Y_n = \exp\big(-\frac{2(b-\mu)}{\sigma^2} X_n\big)$ est une martingale, que $\mathbb E[Y_0] \ge \mathbb E[Y_\tau \mathbf 1_{\{\tau < \infty\}}]$ pour tout temps d'arrêt $\tau$, puis que la probabilité de ruine vérifie $P(R) \le \exp\big(-\frac{2(b-\mu)}{\sigma^2}\big)$.
+$X_{n+1} = X_n + b - Z_n$ avec $X_0 = 1$, $Z_n \sim \mathcal N(\mu, \sigma^2)$ indépendantes et $\mu < b$. Montrer que $Y_n = \exp\big(-\frac{2(b-\mu)}{\sigma^2} X_n\big)$ est une martingale, que $\mathbb E[Y_0] \ge \mathbb E[Y_\tau \mathbb{1}_{\{\tau < \infty\}}]$ pour tout temps d'arrêt $\tau$, puis que la probabilité de ruine vérifie $P(R) \le \exp\big(-\frac{2(b-\mu)}{\sigma^2}\big)$.
 
 <details>
 <summary>Corrigé</summary>
@@ -719,7 +719,7 @@ $X_{n+1} = X_n + b - Z_n$ avec $X_0 = 1$, $Z_n \sim \mathcal N(\mu, \sigma^2)$ i
 Notons $c = \frac{2(b-\mu)}{\sigma^2}$.
 
 - **Martingale** : $Y_{n+1} = Y_n\, e^{-c(b - Z_n)}$ avec $Z_n$ indépendant de $\mathcal F_n$. Comme $\mathbb E[e^{cZ}] = e^{c\mu + c^2\sigma^2/2}$, le facteur vaut $\exp\big(-c(b - \mu) + \frac{c^2 \sigma^2}{2}\big) = \exp\big(c(-(b-\mu) + (b - \mu))\big) = 1$.
-- **Fatou** : $(Y_{\tau \wedge n})$ est une martingale positive, donc $\mathbb E[Y_0] = \mathbb E[Y_{\tau \wedge n}] \ge \mathbb E[Y_{\tau \wedge n} \mathbf 1_{\{\tau < \infty\}}]$. Quand $n \to \infty$, $Y_{\tau \wedge n} \mathbf 1_{\{\tau < \infty\}} \to Y_\tau \mathbf 1_{\{\tau < \infty\}}$, et Fatou donne $\mathbb E[Y_\tau \mathbf 1_{\{\tau < \infty\}}] \le \liminf_n \mathbb E[Y_{\tau \wedge n} \mathbf 1_{\{\tau < \infty\}}] \le \mathbb E[Y_0]$.
-- **Ruine** : avec $\tau = \inf\{n : X_n < 0\}$, $R = \{\tau < \infty\}$ et $Y_\tau > 1$ sur $R$, donc $P(R) \le \mathbb E[Y_\tau \mathbf 1_R] \le \mathbb E[Y_0] = e^{-c}$.
+- **Fatou** : $(Y_{\tau \wedge n})$ est une martingale positive, donc $\mathbb E[Y_0] = \mathbb E[Y_{\tau \wedge n}] \ge \mathbb E[Y_{\tau \wedge n} \mathbb{1}_{\{\tau < \infty\}}]$. Quand $n \to \infty$, $Y_{\tau \wedge n} \mathbb{1}_{\{\tau < \infty\}} \to Y_\tau \mathbb{1}_{\{\tau < \infty\}}$, et Fatou donne $\mathbb E[Y_\tau \mathbb{1}_{\{\tau < \infty\}}] \le \liminf_n \mathbb E[Y_{\tau \wedge n} \mathbb{1}_{\{\tau < \infty\}}] \le \mathbb E[Y_0]$.
+- **Ruine** : avec $\tau = \inf\{n : X_n < 0\}$, $R = \{\tau < \infty\}$ et $Y_\tau > 1$ sur $R$, donc $P(R) \le \mathbb E[Y_\tau \mathbb{1}_R] \le \mathbb E[Y_0] = e^{-c}$.
 
 </details>

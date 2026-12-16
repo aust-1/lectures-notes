@@ -17,17 +17,66 @@ const rehypeKatexStrict =
     _tree: unknown,
     file: {
       path?: string;
-      messages: { source?: string | null; reason: string; line?: number | null; cause?: unknown }[];
+      messages: {
+        source?: string | null;
+        reason: string;
+        line?: number | null;
+        cause?: unknown;
+      }[];
     },
   ) => {
-    const errors = file.messages.filter((message) => message.source === "rehype-katex");
+    const errors = file.messages.filter(
+      (message) => message.source === "rehype-katex",
+    );
     if (errors.length > 0) {
       const details = errors
-        .map((error) => `  l. ${error.line ?? "?"} : ${error.cause instanceof Error ? error.cause.message : error.reason}`)
+        .map(
+          (error) =>
+            `  l. ${error.line ?? "?"} : ${error.cause instanceof Error ? error.cause.message : error.reason}`,
+        )
         .join("\n");
-      throw new Error(`Formule KaTeX invalide dans ${file.path ?? "un document"} :\n${details}`);
+      throw new Error(
+        `Formule KaTeX invalide dans ${file.path ?? "un document"} :\n${details}`,
+      );
     }
   };
+
+/**
+ * Les polices KaTeX n'ont pas de chiffre ajouré : `\mathbb{1}` s'afficherait
+ * comme un 1 ordinaire. On le réécrit en U+1D7D9 (𝟙) avant KaTeX, rendu par
+ * la police mathématique du système.
+ */
+const BB_ONE = "\u{1D7D9}";
+type HastNode = {
+  type: string;
+  value?: string;
+  properties?: { className?: unknown };
+  children?: HastNode[];
+};
+const rehypeMathbbOne = () => (tree: HastNode) => {
+  const isMath = (node: HastNode) =>
+    Array.isArray(node.properties?.className) &&
+    node.properties.className.some((name) =>
+      ["language-math", "math-inline", "math-display"].includes(String(name)),
+    );
+  const walk = (node: HastNode, inMath: boolean) => {
+    if (inMath && node.type === "text" && node.value) {
+      node.value = node.value.replace(
+        /\\mathbb\s*\{\s*1\s*\}/g,
+        `\\text{${BB_ONE}}`,
+      );
+    }
+    node.children?.forEach((child) => walk(child, inMath || isMath(node)));
+  };
+  walk(tree, false);
+};
+
+/** Mode strict de KaTeX, sauf pour le 𝟙 introduit par rehypeMathbbOne. */
+const katexStrict = (
+  code: string,
+  _message: string,
+  token?: { text?: string },
+) => (code === "unknownSymbol" && token?.text === BB_ONE ? "ignore" : "error");
 
 /**
  * Coloration du code selon la charte v2 : le bloc de code est un « bloc noir »
@@ -49,7 +98,15 @@ const erCodeTheme = (c: {
     },
     { types: ["punctuation", "operator"], style: { color: c.body } },
     {
-      types: ["keyword", "atrule", "important", "selector", "tag", "builtin", "deleted"],
+      types: [
+        "keyword",
+        "atrule",
+        "important",
+        "selector",
+        "tag",
+        "builtin",
+        "deleted",
+      ],
       style: { color: c.signal },
     },
     {
@@ -92,11 +149,18 @@ const config: Config = {
   headTags: [
     {
       tagName: "link",
-      attributes: { rel: "icon", type: "image/svg+xml", href: "/img/favicon.svg" },
+      attributes: {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "/img/favicon.svg",
+      },
     },
     {
       tagName: "link",
-      attributes: { rel: "apple-touch-icon", href: "/img/apple-touch-icon.png" },
+      attributes: {
+        rel: "apple-touch-icon",
+        href: "/img/apple-touch-icon.png",
+      },
     },
   ],
 
@@ -136,8 +200,12 @@ const config: Config = {
           // Tout tag doit être déclaré dans docs/tags.yml
           onInlineTags: "throw",
           remarkPlugins: [remarkMath],
-          // strict: "error" + rehypeKatexStrict : une formule que KaTeX ne comprend pas fait échouer le build
-          rehypePlugins: [[rehypeKatex, { strict: "error" }], rehypeKatexStrict],
+          // strict + rehypeKatexStrict : une formule que KaTeX ne comprend pas fait échouer le build
+          rehypePlugins: [
+            rehypeMathbbOne,
+            [rehypeKatex, { strict: katexStrict }],
+            rehypeKatexStrict,
+          ],
         },
         theme: {
           customCss: "./src/css/custom.css",
