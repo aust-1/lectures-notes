@@ -8,9 +8,15 @@ last_update:
   author: Eliott A. Roussille
 ---
 
-On reconstruit les probabilités sur la théorie de la mesure (tribus, intégrale de Lebesgue), puis on étudie l'indépendance, les vecteurs gaussiens, l'espérance conditionnelle, les martingales et le processus de Poisson, avec un regard vers la finance (changement de probabilité).
+## Parcours de lecture
+
+On part d’un lancer de dé pour comprendre comment décrire les résultats possibles et mettre à jour une probabilité quand on reçoit une information. Les chapitres 1 à 3 posent ces bases. Les chapitres 4 et 5 construisent les outils pour calculer des moyennes et étudier des suites. Les chapitres 6 à 10 appliquent ces outils aux vecteurs gaussiens et aux phénomènes qui évoluent dans le temps. À la première lecture, on peut lire le chapitre 7 avant la section sur le conditionnement gaussien du chapitre 6.
 
 ## Chapitre 1 : Tribus
+
+Lançons un dé équilibré. L’**univers** $\Omega=\{1,2,3,4,5,6\}$ réunit toutes les issues possibles. Une issue $\omega$ est une face précise. Un **événement** $A$ est un ensemble d’issues et se réalise si $\omega\in A$. Le complémentaire $A^c$ signifie « pas $A$ », $A\cap B$ signifie « $A$ et $B$ » et $A\cup B$ signifie « au moins l’un des deux ».
+
+Si on nous communique seulement la parité, quatre événements sont décidables avec cette information : $\varnothing$, $\Omega$, $\{2,4,6\}$ et $\{1,3,5\}$. Ils forment une tribu. La question « le résultat est-il 6 ? » demande une information plus précise. Une **partition** découpe l’univers en blocs disjoints qui le recouvrent. La tribu engendrée par ces blocs regroupe toutes les questions auxquelles le nom du bloc permet de répondre. « Dénombrable » signifie ici qu’on peut énumérer les blocs en une liste finie ou infinie.
 
 ### Définition
 
@@ -42,6 +48,8 @@ Une **filtration** est une suite croissante de tribus $\mathcal F_0 \subset \mat
 
 ## Chapitre 2 : Mesure de probabilité
 
+La tribu $\mathcal T$ donne la liste des événements admissibles. La probabilité $P$ leur attribue un poids. Pour le dé équilibré, trois faces de poids $1/6$ donnent $P(\{2,4,6\})=1/2$. L’ensemble $(\Omega,\mathcal T,P)$ est appelé **espace probabilisé**. Les poids d’événements disjoints s’ajoutent. Quand deux événements se recouvrent, on soustrait le poids de leur intersection pour éviter de compter deux fois les mêmes issues.
+
 ### Axiomes
 
 Une **probabilité** sur $(\Omega, \mathcal T)$ est une application $P : \mathcal T \to [0, 1]$ telle que $P(\Omega) = 1$ et, pour des événements **deux à deux disjoints**, $P\big(\bigcup_n A_n\big) = \sum_n P(A_n)$ (σ-additivité). Plus généralement, une **mesure** $\mu$ est σ-additive à valeurs dans $[0, +\infty]$ avec $\mu(\varnothing) = 0$.
@@ -59,6 +67,8 @@ Elle est automatique pour une probabilité, mais pas pour la mesure de Lebesgue 
 
 ### Limites supérieure et inférieure d'événements
 
+Soit $A_n$ l’événement « le $n$-ième lancer donne 6 ». Pour être dans $\limsup A_n$, il faut que, quel que soit le rang choisi, on trouve encore un 6 à ce rang ou plus tard. Pour être dans $\liminf A_n$, il faut qu’à partir d’un certain rang tous les lancers donnent 6. Ce rang peut dépendre de la suite de lancers.
+
 $$
 \limsup_n A_n = \bigcap_{n \ge 1} \bigcup_{k \ge n} A_k
 \qquad
@@ -75,10 +85,14 @@ $N$ est **négligeable** s'il est contenu dans un événement de probabilité nu
 
 ## Chapitre 3 : Probabilité conditionnelle
 
+On apprend que le résultat du dé est pair. Parmi les trois faces compatibles avec cette annonce, une seule dépasse 4. La probabilité cherchée est donc $1/3$. La formule générale exprime le même raisonnement avec les poids : on divise le poids de la face 6 ($1/6$) par le poids des trois faces paires ($1/2$).
+
+Les probabilités totales décomposent un calcul en plusieurs cas. Bayes inverse le sens de la question. Sur ce dé, sachant que le résultat dépasse 4, les possibilités sont 5 et 6, donc la probabilité qu’il soit pair est $1/2$.
+
 Pour $P(B) > 0$ : $\displaystyle P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ définit une nouvelle probabilité sur $(\Omega, \mathcal T)$.
 
 - **Probabilités totales** : si $(B_i)$ est une partition de $\Omega$ en événements de probabilité non nulle, $P(A) = \sum_i P(A \mid B_i)\, P(B_i)$.
-- **Bayes** : $\displaystyle P(B_j \mid A) = \frac{P(A \mid B_j)\, P(B_j)}{\sum_i P(A \mid B_i)\, P(B_i)}$.
+- **Bayes**, si $P(A)>0$ : $\displaystyle P(B_j \mid A) = \frac{P(A \mid B_j)\, P(B_j)}{\sum_i P(A \mid B_i)\, P(B_i)}$.
 
 Le chapitre 7 généralise cette notion : on conditionne non plus par un événement, mais par une tribu.
 
@@ -86,12 +100,16 @@ Le chapitre 7 généralise cette notion : on conditionne non plus par un événe
 
 ### Fonctions mesurables
 
+Une variable aléatoire associe un nombre à chaque issue. On peut prendre la face obtenue ou un gain $Y$ de 10 € sur un 6 et de 0 € sinon. Pour un ensemble de valeurs $B$, la notation $Y^{-1}(B)$ désigne les issues pour lesquelles $Y$ appartient à $B$. Ainsi $\{Y>0\}=\{6\}$. La mesurabilité exige que les questions sur les valeurs de $Y$ correspondent à des événements de la tribu. Le gain est mesurable si on observe la face exacte. La tribu de la parité seule ne contient pas $\{6\}$.
+
 $f : (\Omega, \mathcal T) \to (\mathbb R, \mathcal B(\mathbb R))$ est **mesurable** si $f^{-1}(B) \in \mathcal T$ pour tout borélien $B$ ; il suffit de le vérifier pour les $]-\infty, a]$. Une **variable aléatoire** est une fonction mesurable sur un espace probabilisé.
 
 - Toute fonction **continue** est borélienne (mesurable pour les tribus boréliennes).
 - Sont mesurables : la composée de fonctions mesurables, les sommes et produits, $\sup_n f_n$, $\inf_n f_n$, $\limsup f_n$, $\liminf f_n$, et la limite simple quand elle existe.
 
 ### Intégrale de Lebesgue
+
+L’intégrale généralise la somme pondérée. L’**indicatrice** $\mathbf 1_A$ vaut 1 sur $A$ et 0 ailleurs, donc son intégrale est le poids $\mu(A)$. Une **fonction étagée** prend un nombre fini de valeurs et se décompose en indicatrices pondérées. Pour le gain du dé, $\mathbb E[Y]=\int Y\,dP=10\,P(\{6\})=10/6$. On appelle cette intégrale par rapport à $P$ l’**espérance**.
 
 Construction en trois étapes :
 
@@ -105,6 +123,8 @@ Intégrale contre une mesure de Dirac : $\int f\, d\delta_a = f(a)$. Contre une 
 
 ### Théorèmes de convergence
 
+Ces résultats permettent de savoir quand une limite peut passer à travers une intégrale. Pour choisir, vérifier si les fonctions positives augmentent ou si une même fonction intégrable borne leurs valeurs absolues. Pour le gain du dé, $Y_n=\min(Y,n)$ augmente vers $Y$ et est aussi borné par 10. Les deux théorèmes de convergence donnent $\mathbb E[Y_n]\to\mathbb E[Y]$. Fatou donne une inégalité dès qu’on dispose de la positivité.
+
 | Théorème                          | Hypothèses                                                                                                   | Conclusion                                                    |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | Convergence monotone (Beppo Levi) | $f_n \ge 0$ **croissante**, $f_n \to f$ p.p. ; aucune domination                                             | $\int f_n \to \int f$ (valeurs dans $[0, +\infty]$)           |
@@ -114,6 +134,8 @@ Intégrale contre une mesure de Dirac : $\int f\, d\delta_a = f(a)$. Contre une 
 Corollaire de Beppo Levi : pour $f_n \ge 0$, $\int \sum_n f_n = \sum_n \int f_n$ (interversion série-intégrale).
 
 ### Loi d'une variable, transfert
+
+La loi décrit les valeurs possibles et la façon dont la probabilité se répartit entre elles. Par exemple, les indicatrices « le résultat est pair » et « le résultat est supérieur à 3 » valent chacune 1 avec probabilité $1/2$ et 0 avec probabilité $1/2$. Elles ont donc la même loi. Pour une loi à densité $f_X$, la probabilité d’un intervalle $]a,b]$ est l’aire $\int_a^b f_X(x)\,dx$.
 
 La **loi** de $X$ est la mesure image $P_X(B) = P(X \in B)$ sur $\mathbb R$.
 
@@ -127,6 +149,8 @@ C'est le **théorème de transfert** : $\sum_k g(k)\, P(X = k)$ pour une loi dis
 - Une loi à densité n'a aucun atome. Une loi **mixte** (exercice 7) combine une partie à densité et des atomes.
 
 ### Fonction caractéristique
+
+On encode la loi en utilisant $e^{itx}=\cos(tx)+i\sin(tx)$, avec $i^2=-1$. Pour l’indicatrice d’un 6, on pondère $e^{it\cdot 0}$ par $5/6$ et $e^{it\cdot 1}$ par $1/6$, ce qui donne $5/6+e^{it}/6$. Ce codage est pratique pour les sommes indépendantes, car il transforme l’addition des variables en multiplication de leurs fonctions caractéristiques.
 
 $$
 \varphi_X(t) = \mathbb E\big[e^{itX}\big], \quad t \in \mathbb R
@@ -153,6 +177,10 @@ La loi de Cauchy n'a pas d'espérance : sa fonction caractéristique n'est pas d
 
 ### Indépendance
 
+Apprendre le résultat d’un lancer de dé ne change pas les probabilités du lancer suivant si les lancers sont indépendants. Sur un même lancer, apprendre que la face est paire fait passer la probabilité d’un 6 de $1/6$ à $1/3$.
+
+Pour comprendre la covariance, partons de la **variance** $\operatorname{Var}(X)=\mathbb E[(X-\mathbb E[X])^2]$, qui mesure la dispersion autour de la moyenne. La **covariance** $\operatorname{Cov}(X,Y)=\mathbb E[(X-\mathbb E[X])(Y-\mathbb E[Y])]$ regarde si les écarts aux moyennes tendent à avoir le même signe. Ces formules sont bien définies pour des variables dans $L^2$, c’est-à-dire dont le carré est intégrable. Une variable est **centrée** si son espérance vaut 0.
+
 - Événements : $A_1, \dots, A_n$ **mutuellement indépendants** si $P\big(\bigcap_{i \in J} A_i\big) = \prod_{i \in J} P(A_i)$ pour **tout** sous-ensemble $J$. L'indépendance deux à deux ne suffit pas.
 - Tribus : $\mathcal G \perp\!\!\!\perp \mathcal H$ si $P(G \cap H) = P(G)P(H)$ pour tous $G \in \mathcal G$, $H \in \mathcal H$. Variables : $X \perp\!\!\!\perp Y$ si $\sigma(X) \perp\!\!\!\perp \sigma(Y)$.
 - $X \perp\!\!\!\perp Y \iff P_{(X,Y)} = P_X \otimes P_Y \iff \mathbb E[f(X) g(Y)] = \mathbb E[f(X)]\, \mathbb E[g(Y)]$ pour toutes $f, g$ boréliennes bornées.
@@ -171,6 +199,8 @@ Pour un $\liminf$, on passe au complémentaire : $P(\liminf A_n) = 1 - P(\limsup
 
 ### Modes de convergence
 
+La convergence presque sûre suit une trajectoire, c’est-à-dire la suite $X_n(\omega)$ pour une issue $\omega$ fixée. La convergence en probabilité regarde le poids des écarts à un instant $n$, pour une tolérance fixée. La convergence dans $L^p$ ($p\ge1$) mesure la taille moyenne des écarts à la puissance $p$. Enfin, la convergence en loi compare les distributions. Par exemple, si $X$ vaut $-1$ ou $1$ avec la même probabilité et $X_n=-X$, les lois coïncident à chaque rang alors que $|X_n-X|=2$ sur chaque issue.
+
 | Convergence    | Définition                                                                                            |
 | -------------- | ----------------------------------------------------------------------------------------------------- |
 | Presque sûre   | $P\big(X_n \to X\big) = 1$                                                                            |
@@ -184,14 +214,18 @@ $$
 L^p \implies \text{proba}
 $$
 
-La convergence en loi n'implique la convergence en probabilité que si la limite est **constante**. Aucune autre implication n'est vraie en général. Outil classique : si $\sum_n P(\lvert X_n - X \rvert > \varepsilon) < \infty$ pour tout $\varepsilon$, BC1 donne la convergence p.s.
+Si la limite est **constante**, la convergence en loi entraîne la convergence en probabilité. Aucune autre implication n'est vraie en général. Outil classique : si $\sum_n P(\lvert X_n - X \rvert > \varepsilon) < \infty$ pour tout $\varepsilon$, BC1 donne la convergence p.s.
 
 ### Théorèmes limites
 
-- **Loi forte des grands nombres** : si les $X_n$ sont **i.i.d.** et $X_1 \in L^1$, alors $\bar X_n = \frac1n \sum_{k=1}^n X_k \to \mathbb E[X_1]$ p.s. Pas besoin de $L^2$, mais l'indépendance est indispensable.
+**i.i.d.** signifie « indépendantes et identiquement distribuées ». Si $X_k$ indique un 6 au $k$-ième lancer, sa moyenne $\bar X_n$ est la proportion de 6 en $n$ lancers. La loi forte dit que cette proportion tend vers $1/6$. Le théorème central limite décrit les fluctuations autour de $1/6$ après avoir multiplié l’écart par $\sqrt n$ et l’avoir divisé par l’écart-type $\sigma$.
+
+- **Loi forte des grands nombres** : si les $X_n$ sont **i.i.d.** et $X_1 \in L^1$, alors $\bar X_n = \frac1n \sum_{k=1}^n X_k \to \mathbb E[X_1]$ p.s. Des variables de même loi peuvent se comporter autrement sans indépendance. Par exemple, si $X_n=X_1$ pour tout $n$, leur moyenne vaut toujours $X_1$.
 - **Théorème central limite** : si les $X_n$ sont i.i.d., dans $L^2$ et de variance $\sigma^2 > 0$, alors $\sqrt n\, \dfrac{\bar X_n - \mu}{\sigma} \to \mathcal N(0, 1)$ en loi.
 
 ## Chapitre 6 : Vecteurs gaussiens
+
+Un vecteur aléatoire rassemble plusieurs mesures sur une même issue, par exemple les lectures $X_1$ et $X_2$ de deux capteurs. Dans un modèle gaussien, chaque somme pondérée de ces lectures suit une loi normale. La matrice de covariance contient les variances sur sa diagonale et les covariances entre capteurs ailleurs.
 
 ### Définition
 
@@ -216,6 +250,8 @@ Avec $X \sim \mathcal N(0,1)$ et $\varepsilon = \pm 1$ indépendant de $X$ (prob
 
 ### Conditionnement gaussien
 
+On cherche à prévoir une mesure $X$ à partir de mesures déjà observées. On choisit les coefficients de façon que l’erreur restante ait une covariance nulle avec chacune des mesures utilisées. Par exemple, si $Y$ et $\varepsilon$ sont deux normales centrées réduites indépendantes et $X=2Y+\varepsilon$, la prévision sachant $Y$ vaut $2Y$ et l’erreur $\varepsilon$ a une variance de 1. Les équations suivantes retrouvent le coefficient $2$ à partir de $\operatorname{Cov}(X,Y)=2$ et de $\operatorname{Var}(Y)=1$. Le chapitre 7 définit l’espérance conditionnelle en général.
+
 Si $(X, Y_1, \dots, Y_k)$ est un vecteur gaussien centré, $\mathbb E[X \mid Y_1, \dots, Y_k]$ est une **combinaison linéaire** $\sum_j a_j Y_j$ des $Y_j$ (affine si le vecteur n'est pas centré). On trouve les $a_j$ par les **équations normales** :
 
 $$
@@ -225,6 +261,10 @@ $$
 Le **résidu** $X - \mathbb E[X \mid Y]$ est alors gaussien, non corrélé aux $Y_i$ donc **indépendant** de $Y$, et sa variance vaut $\text{Var}(X) - \text{Var}\big(\mathbb E[X \mid Y]\big) = \text{Var}(X) - \text{Cov}\big(X, \sum_j a_j Y_j\big)$. Une variance résiduelle nulle signifie que $X$ est une combinaison linéaire exacte des $Y_j$.
 
 ## Chapitre 7 : Espérance conditionnelle
+
+Reprenons le gain de 10 € sur un 6. Si l’annonce est « pair », le gain moyen vaut $10/3$ €. Si elle est « impair », il vaut 0 €. Avant d’entendre l’annonce, la moyenne conditionnelle est elle-même une variable aléatoire. La moyenne de ses deux valeurs, pondérées par la probabilité de chaque annonce, vaut $\tfrac12\cdot\tfrac{10}{3}+\tfrac12\cdot 0=\tfrac{10}{6}$, celle du gain initial.
+
+Dans la définition, la mesurabilité exige que la prévision soit calculable à partir de l’information $\mathcal G$. La troisième condition impose que la prévision ait la même moyenne que le gain initial sur chaque événement observable de probabilité positive.
 
 ### Définition
 
@@ -253,11 +293,13 @@ Si $\mathcal G = \sigma(B_1, \dots, B_n)$ avec $(B_i)$ une partition de $\Omega$
 | Facteur connu       | $X$ $\mathcal G$-mesurable (et $XY$ intégrable) $\implies \mathbb E[XY \mid \mathcal G] = X\, \mathbb E[Y \mid \mathcal G]$ (exercice 14)                                                                 |
 | Indépendance        | $Y \perp\!\!\!\perp \mathcal G \implies \mathbb E[Y \mid \mathcal G] = \mathbb E[Y]$                                                                                                                      |
 | Tour (emboîtement)  | $\mathcal H \subset \mathcal G \implies \mathbb E\big[\mathbb E[Y \mid \mathcal G] \mid \mathcal H\big] = \mathbb E\big[\mathbb E[Y \mid \mathcal H] \mid \mathcal G\big] = \mathbb E[Y \mid \mathcal H]$ |
-| Jensen conditionnel | $\phi$ convexe $\implies \phi\big(\mathbb E[Y \mid \mathcal G]\big) \le \mathbb E[\phi(Y) \mid \mathcal G]$                                                                                               |
+| Jensen conditionnel | $\phi$ convexe et $\phi(Y)$ intégrable $\implies \phi\big(\mathbb E[Y \mid \mathcal G]\big) \le \mathbb E[\phi(Y) \mid \mathcal G]$                                                                       |
 
 Propriété de la tour : c'est toujours la **plus petite** tribu qui l'emporte.
 
 ## Chapitre 8 : Changement de probabilité
+
+Changer de probabilité revient à garder les mêmes issues et événements tout en modifiant leurs poids. Par exemple, si la hausse $U$ a un poids de $3/4$ et la baisse $D$ un poids de $1/4$, on obtient des poids égaux en multipliant le premier par $2/3$ et le second par 2. Ces multiplicateurs sont les valeurs de la densité de Radon–Nikodym.
 
 Motivation (finance) : la probabilité « monde réel » et la probabilité « risque neutre » utilisée pour les prix coexistent ; on veut passer de l'une à l'autre sans changer les événements impossibles ou certains.
 
@@ -266,16 +308,18 @@ Motivation (finance) : la probabilité « monde réel » et la probabilité « r
 - $P$ et $Q$ sont **étrangères** s'il existe $N$ avec $P(N) = 0$ et $Q(N^c) = 0$ (exemple : la mesure de Lebesgue et $\delta_0$).
 
 :::note[Théorème de Radon–Nikodym]
-$Q \ll P$ si et seulement s'il existe $f \ge 0$, $f \in L^1(P)$, unique p.s., telle que $Q(A) = \int_A f\, dP$ pour tout $A$. On note $f = \dfrac{dQ}{dP}$ (densité de Radon–Nikodym). En discret : $f(\omega) = Q(\{\omega\}) / P(\{\omega\})$.
+$Q \ll P$ si et seulement s'il existe $f \ge 0$, $f \in L^1(P)$, unique p.s., telle que $Q(A) = \int_A f\, dP$ pour tout $A$. On note $f = \dfrac{dQ}{dP}$ (densité de Radon–Nikodym). En discret, $f(\omega)=Q(\{\omega\})/P(\{\omega\})$ sur les issues où $P(\{\omega\})>0$.
 :::
 
 Exemple : sur $\Omega = \{U, D\}$ avec $P(U) = p$, passer à la probabilité « équitable » $Q(U) = Q(D) = \frac12$ revient à pondérer par $f(U) = \frac{1}{2p}$ et $f(D) = \frac{1}{2(1-p)}$ ; $P$ et $Q$ sont équivalentes car $0 < p < 1$.
 
-**Formule de Bayes** : si $L \ge 0$, $\mathbb E_P[L] = 1$ et $Q = L \cdot P$, alors
+**Formule de Bayes** : si $L \ge 0$, $\mathbb E_P[L] = 1$ et $Q = L \cdot P$, alors, pour $X\in L^1(Q)$,
 
 $$
-\mathbb E_Q[X \mid \mathcal G] = \frac{\mathbb E_P[XL \mid \mathcal G]}{\mathbb E_P[L \mid \mathcal G]} \quad P\text{-p.s.}
+\mathbb E_Q[X \mid \mathcal G] = \frac{\mathbb E_P[XL \mid \mathcal G]}{\mathbb E_P[L \mid \mathcal G]} \quad Q\text{-p.s.}
 $$
+
+Le dénominateur renormalise les nouveaux poids après conditionnement. On peut fixer le quotient à 0 là où ce dénominateur s’annule, car cet événement a une probabilité nulle sous $Q$.
 
 ## Chapitre 9 : Martingales et temps d'arrêt
 
@@ -284,6 +328,8 @@ $$
 Un **processus** $(X_n)_{n \ge 0}$ est une suite de variables aléatoires ; il est **adapté** à la filtration $(\mathcal F_n)$ si chaque $X_n$ est $\mathcal F_n$-mesurable. Deux processus sont indépendants si tous leurs vecteurs finis-dimensionnels le sont.
 
 ### Martingales
+
+On part de 0 €. À chaque lancer d’une pièce équilibrée, on gagne 1 € pour pile et on perd 1 € pour face. Après $n$ lancers, le solde $S_n$ est connu. En utilisant l’historique $\mathcal F_n$ des lancers, la prévision du solde au lancer suivant vaut $\tfrac12(S_n+1)+\tfrac12(S_n-1)=S_n$. Cette suite de soldes, appelée **marche aléatoire simple symétrique**, est un exemple de martingale.
 
 :::note[Définition]
 $(M_n)$ est une **martingale** pour la filtration $(\mathcal F_n)$ si :
@@ -309,17 +355,19 @@ Avec $\le$ : **sur-martingale** (décroissante en moyenne) ; avec $\ge$ : **sous
 
 ### Temps d'arrêt
 
+« Arrêter dès que le solde atteint 3 € » donne un temps d’arrêt. À chaque lancer, on sait si le seuil a déjà été atteint. La notation $T\wedge n=\min(T,n)$ permet de lire le solde courant tant que le seuil n’a pas été atteint et de garder le solde atteint après l’arrêt.
+
 $T : \Omega \to \mathbb N \cup \{+\infty\}$ est un **temps d'arrêt** si $\{T \le n\} \in \mathcal F_n$ pour tout $n$, ce qui équivaut en temps discret à $\{T = n\} \in \mathcal F_n$ : on sait à l'instant $n$ si l'on s'est arrêté.
 
 - Un **premier temps d'atteinte** $T_A = \inf\{n : X_n \in A\}$ (avec $\inf \varnothing = +\infty$) est un temps d'arrêt : $\{T_A \le n\} = \bigcup_{k \le n} \{X_k \in A\} \in \mathcal F_n$.
-- Un **dernier** temps de passage n'en est pas un : il dépend du futur.
+- Un **dernier** temps de passage n’est généralement pas un temps d’arrêt. Être à 0 à l’instant $n$ ne permet pas de savoir si la marche reviendra à 0 plus tard.
 - Le **processus arrêté** est $M^T_n = M_{T \wedge n}$.
 
 ### Théorème d'arrêt de Doob
 
 - Si $(M_n)$ est une martingale et $T$ un temps d'arrêt, $(M_{T \wedge n})$ est une martingale, donc $\mathbb E[M_{T \wedge n}] = \mathbb E[M_0]$ **pour tout $n$, toujours**.
 - Si $T$ est **borné**, $\mathbb E[M_T] = \mathbb E[M_0]$.
-- Sinon, pour passer à la limite, il faut **$T < \infty$ p.s. et une domination** ($\lvert M_{T \wedge n} \rvert \le Z$ intégrable), puis le TCD.
+- Pour un temps non borné, une condition suffisante pour passer à la limite est **$T < \infty$ p.s. et une domination** ($\lvert M_{T \wedge n} \rvert \le Z$ intégrable), puis le TCD.
 
 :::warning[Contre-exemple]
 Dans l'exercice 13, $T < \infty$ p.s. mais $M_T = 0$, alors que $\mathbb E[M_0] = 1$ : sans domination, $\mathbb E[M_T] = \mathbb E[M_0]$ peut être faux.
@@ -330,6 +378,8 @@ Chaîne de rédaction (exercice 9) : martingale, puis $T$ temps d'arrêt, puis $
 **Inégalités de Doob** : pour une martingale de carré intégrable et $M^*_n = \sup_{k \le n} \lvert M_k \rvert$, $P(M^*_n \ge \lambda) \le \dfrac{\mathbb E[M_n^2]}{\lambda^2}$ et $\mathbb E\big[(M^*_n)^2\big] \le 4\, \mathbb E[M_n^2]$.
 
 ## Chapitre 10 : Processus de Poisson
+
+On compte les appels reçus par un standard depuis son ouverture. $N_t$ est le nombre reçu jusqu’à l’instant $t$, et $N_{s+t}-N_s$ compte les appels dans $]s,s+t]$. Dans ce modèle, les comptages sur des intervalles disjoints sont indépendants et leur loi dépend de la durée. Pour $\lambda=3$ appels par heure, on attend en moyenne 6 appels en 2 heures et la probabilité de n’en recevoir aucun sur ces 2 heures vaut $e^{-6}$.
 
 Un **processus de comptage** associé à des instants d'arrivée $0 < T_1 < T_2 < \dots$ est $N_t = \sum_{j \ge 1} \mathbf 1_{\{T_j \le t\}}$, le nombre d'arrivées avant $t$. On a $\{N_t \ge n\} = \{T_n \le t\}$ et $\{N_t = n\} = \{T_n \le t < T_{n+1}\}$.
 
@@ -349,9 +399,11 @@ Processus de comptage tel que :
 
 ## Chapitre 11 : Exercices des CMo corrigés
 
-Les 14 exercices traités en CMo, plus le processus de Poisson et l'exercice 4 de l'annale 2025. Les corrigés sont repliés : rédiger l'exercice avant de les ouvrir.
+Pour une première lecture, commencer par l’exercice 1 après les tribus, puis faire les exercices 5 et 7 sur les lois discrètes et mixtes. L’exercice 2 fait travailler Borel–Cantelli, l’exercice 12 les calculs gaussiens et l’exercice 13 l’arrêt d’une martingale. Chaque corrigé se déplie sous l’énoncé.
 
-### Martingales et espérance conditionnelle
+### Martingales
+
+On part de 0 €. À chaque lancer d’une pièce équilibrée, on gagne 1 € pour pile et on perd 1 € pour face. Après $n$ lancers, le solde $S_n$ est connu. En utilisant l’historique $\mathcal F_n$ des lancers, la prévision du solde au lancer suivant vaut $\tfrac12(S_n+1)+\tfrac12(S_n-1)=S_n$. Cette suite de soldes, appelée **marche aléatoire simple symétrique**, est un exemple de martingale. et espérance conditionnelle
 
 **Exercice 13.** Les $X_k$ sont indépendantes et valent 0 ou 2 avec probabilité ½. On pose $M_0 = 1$, $M_n = \prod_{k=1}^n X_k$ et $T = \inf\{n \ge 1 : X_n = 0\}$. Comparer les filtrations $\mathcal F^X$ et $\mathcal F^M$, montrer que $(M_n)$ est une martingale, que $T$ est un temps d'arrêt, et trouver $P(T = p)$.
 
