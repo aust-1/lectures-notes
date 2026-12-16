@@ -19,6 +19,7 @@ const sidebars: SidebarsConfig = {
         "maths/series",
         "maths/integral-calculus",
         "maths/probability",
+        "maths/advanced-probability",
         "maths/statistics",
         "maths/formulary",
       ],

@@ -20,6 +20,7 @@ Notes de cours d'école d'ingénieur (mathématiques, sciences de l'ingénieur, 
 | Séries                                | `site/docs/maths/series.md`                      |
 | Calcul intégral                       | `site/docs/maths/integral-calculus.md`           |
 | Probabilités                          | `site/docs/maths/probability.md`                 |
+| Probabilités avancées                 | `site/docs/maths/advanced-probability.md`        |
 | Statistiques                          | `site/docs/maths/statistics.md`                  |
 | Formulaire                            | `site/docs/maths/formulary.md`                   |
 
