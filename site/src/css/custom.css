@@ -150,11 +150,15 @@
 
   .markdown h1,
   .markdown header h1 {
-    font-size: clamp(2.75rem, 2rem + 4vw, 5.5rem);
+    /* Taille indexée sur la colonne (cqi), pas sur la fenêtre : entre la
+       barre latérale et le sommaire, 4vw débordait et coupait les mots. */
+    font-size: clamp(2.25rem, 10cqi, 5.5rem);
     font-weight: 900;
-    line-height: 0.92;
-    letter-spacing: -0.05em;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
     margin-bottom: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   .markdown h2 {
@@ -213,6 +217,7 @@
 
   /* == == == Texte long : Inter 18/1,7, colonne de 65 à 75 signes == == == */
   .markdown {
+    container-type: inline-size;
     font-size: 1.125rem;
     line-height: 1.7;
     max-width: 44rem;
