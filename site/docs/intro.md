@@ -8,7 +8,7 @@ last_update:
   author: Eliott A. Roussille
 ---
 
-Bienvenue sur ce site répertoriant mes fiches de cours prises à l'esilv de l'a1 à l'a3. N'hésitez pas à me contacter pour toute question.
+Bienvenue sur ce site répertoriant mes fiches de cours prises à l'esilv de l'a1 à l'a4. N'hésitez pas à me contacter pour toute question ou suggestion d'amélioration.
 
 :::caution
 Toutes les notes de cours que vous verrez ici ont été créées par un étudiant pour ses propres besoins d'apprentissage.
