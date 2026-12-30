@@ -4,6 +4,8 @@ Notes de cours d'école d'ingénieur (mathématiques, sciences de l'ingénieur, 
 
 > Ces notes ont été rédigées par un étudiant pour ses propres besoins d'apprentissage. Ce ne sont pas des documents officiels et elles peuvent contenir des erreurs.
 
+Chaque note existe aussi en Markdown, avec les formules en LaTeX : ajouter `.md` à l'adresse de la page (par exemple [`/maths/algebra.md`](https://docs.eliott-roussille.fr/maths/algebra.md)). C'est le lien à donner à un assistant IA, qui ne lit qu'une partie des pages HTML, très lourdes à cause des formules. L'index de ces versions est [`/llms.txt`](https://docs.eliott-roussille.fr/llms.txt).
+
 ## Contenu
 
 ### Mathématiques
@@ -62,6 +64,7 @@ Notes de cours d'école d'ingénieur (mathématiques, sciences de l'ingénieur, 
 │   │   ├── learning-materials/
 │   │   └── tags.yml           # Déclaration des tags
 │   ├── static/assets/docs/    # Images des notes, un dossier par cours
+│   ├── plugins/               # Export Markdown des notes et llms.txt (au build)
 │   ├── sidebars.ts            # Ordre et catégories de la barre latérale
 │   └── docusaurus.config.ts
 ├── docker/Dockerfile          # Build Node puis service statique nginx
@@ -79,7 +82,7 @@ cd site
 pnpm install
 pnpm start    # serveur de développement sur http://localhost:3000
 pnpm build    # build de production dans site/build
-pnpm serve    # prévisualisation du build
+pnpm serve    # prévisualisation du build (les versions .md n'existent qu'après un build)
 ```
 
 ## Ajouter ou modifier une note
